@@ -10,11 +10,14 @@ Final homepage design: Design 3 — Premium Dark (navy-black #0a1730, red-orange
 ## Setup (Vishal)
 1. Create a Supabase project.
 2. Create a GitHub repository and connect it here.
-3. Fill `.env.local` yourself (never in chat, never commit it):
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public / anon key)
-   - `SUPABASE_SERVICE_ROLE_KEY` (secret key)
-   Values: Supabase dashboard > Settings > API.
+3. Fill `.env.local` yourself (never in chat, never commit it) with the
+   4 keys from your Supabase dashboard:
+   - `SUPABASE_URL`
+   - `SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SECRET_KEY`
+   - `SUPABASE_JWKS_URL`
+   For Next.js browser use, put the same URL and publishable key again as
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
 ## Structure
 - `src/app/` — pages (homepage, game pages, admin)
