@@ -514,8 +514,33 @@ body.admin-mode .topbar,body.admin-mode header.site,body.admin-mode .float-cd,bo
 .mini-slip .ms-row{display:flex;justify-content:space-between;gap:1em;font-size:1.12em;padding:.28em 0;border-bottom:1px dashed #aaa}
 .mini-slip .ms-row b{color:#111}
 .mini-slip .ms-stamp{display:inline-block;margin-top:.8em;border:2px solid #111;color:#111;font-weight:800;letter-spacing:.08em;font-size:1.05em;padding:.25em .8em;transform:rotate(-4deg);text-transform:uppercase}
-/* ID card page tools (the card itself keeps the homepage sample design) */
-.adm-cardrow{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start}
+/* unified Umang ID card (admin) : ONE black & white card holding ALL the
+   student's details with both photos side by side. It is the main student
+   view on the student screen, the card on the ID card screen, and the ONLY
+   thing that prints. Compact — roughly half the page width. */
+.uidcard{border:2px solid #111;background:#fff;color:#141414;max-width:660px}
+.uidcard-head{background:#111;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.uidcard-head .t{display:block;font-weight:800;font-size:1.12rem;letter-spacing:.05em;text-transform:uppercase;line-height:1.2}
+.uidcard-head .org{display:block;font-size:.78rem;color:#ccc;margin-top:2px}
+.uidcard-head .y{border:1.5px solid #fff;padding:3px 10px;font-weight:700;font-size:.8rem;white-space:nowrap}
+.uidcard-body{display:flex;gap:20px;padding:16px 18px;align-items:flex-start}
+.uidcard table{border-collapse:collapse;flex:1 1 auto;min-width:0}
+.uidcard td{padding:4px 10px 4px 0;vertical-align:top;font-size:.95rem;color:#161616;overflow-wrap:anywhere}
+.uidcard td:first-child{color:#555;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;width:128px;padding-top:6px}
+.uid-photos{display:flex;gap:10px;flex:0 0 auto}
+.uid-photo{position:relative;width:104px;aspect-ratio:3/3.7;border:1.5px solid #111;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:.68rem;color:#555;text-align:center;padding:6px;overflow:hidden}
+.uid-photo .face{width:42px;height:42px;border-radius:50%;border:2px solid #111;color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem}
+.uid-photo img.live-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.uid-photo .cap{line-height:1.3}
+.uidcard-foot{border-top:1px solid #bbb;padding:9px 18px;font-size:.8rem;color:#555;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.uid-status{font-weight:800;color:#111;text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:640px){.uidcard-body{flex-direction:column}.uidcard td:first-child{width:108px}}
+/* verify action row on the student screen */
+.adm-btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.adm-btn.verified-done{background:#15803d;border-color:#15803d;color:#fff;cursor:default}
+.adm-btn.verified-done:hover{background:#15803d;border-color:#15803d}
+/* ID card page tools */
+.adm-cardrow{display:grid;grid-template-columns:minmax(0,660px) minmax(0,1fr);gap:28px;align-items:start}
 .adm-cardtools{display:flex;flex-direction:column;gap:12px;align-items:stretch}
 .adm-cardtools .adm-btn{width:100%}
 .adm-note{font-size:.9rem;color:#555;margin:0}
@@ -546,6 +571,8 @@ body.admin-mode .topbar,body.admin-mode header.site,body.admin-mode .float-cd,bo
 .psheet-title{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:1.3rem;margin:0 0 4px;color:#0a1730}
 .psheet-sub{margin:0 0 16px;color:#444;font-size:.9rem}
 .psheet .idcard{margin:0 auto 20px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.psheet .uidcard{margin:0 auto}
+.pdisc-slot{margin-top:16px}
 .psheet h3{font-family:"Oswald",sans-serif;text-transform:uppercase;font-size:1.05rem;margin:18px 0 8px;color:#0a1730}
 .ptable{width:100%;border-collapse:collapse;font-size:.92rem}
 .ptable td{border:1px solid #c6cdd8;padding:7px 10px}
@@ -1565,38 +1592,37 @@ body.admin-mode .topbar,body.admin-mode header.site,body.admin-mode .float-cd,bo
     var s=byId(id); if(!s){renderDashboard();return;}
     currentStudent=s;
     var c=COLLEGES[s.ci];
-    var rows=[
-      ["Full Name",s.name],
-      ["Enrollment ID",s.id],
-      ["College",c.name],
-      ["Game / Event",s.game+(s.detail?" — "+s.detail:"")],
-      ["Roll Number",s.roll],
-      ["Registration Number",s.reg],
-      ["Email ID",s.email],
-      ["Phone Number",s.phone]
-    ];
-    if(s.team)rows.push(["Team",s.team+(s.captain?" (Team Captain)":"")]);
-    rows.push(["Verification Status",s.verified?"Verified":"Pending"]);
     adminView.innerHTML=
     '<div class="wrap">'+
     '<button type="button" class="adm-back" id="stuBack">&larr; Back</button>'+
-    '<div class="adm-top"><div><h2 class="adm-title">'+s.name+'</h2><p class="adm-sub">Enrollment ID <b>'+s.id+'</b> · '+c.name+'</p></div><div>'+statusBadge(s)+'</div></div>'+
-    '<div class="adm-panel"><table class="adm-dtable">'+
-    rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join("")+
-    '</table></div>'+
+    '<div class="adm-top"><div><h2 class="adm-title">'+s.name+'</h2><p class="adm-sub">Enrollment ID <b>'+s.id+'</b> · '+c.name+'</p></div><div id="stuBadge">'+statusBadge(s)+'</div></div>'+
+    '<div id="uidSlot">'+uidCardHTML(s)+'</div>'+
     '<h3 class="adm-h3">Submitted Documents</h3><p class="adm-h3-sub">Open each document large and verify it against the student standing at the desk. <span class="adm-tag">Sample Documents</span></p>'+
     '<div class="gp-grid3">'+
     docCard("photo","Passport-Size Photo",s)+
     docCard("idcard","College ID Card Photo",s)+
     docCard("slip","Registration Slip",s)+
     '</div>'+
-    '<div style="margin-top:24px"><button type="button" class="adm-btn" id="proceedBtn">Proceed to ID Card &rarr;</button></div>'+
+    '<div class="adm-btnrow">'+
+    '<button type="button" class="adm-btn line'+(s.verified?" verified-done":"")+'" id="verifyBtn"'+(s.verified?" disabled":"")+'>'+(s.verified?"&#10003; Verified":"Mark as Verified")+'</button>'+
+    '<button type="button" class="adm-btn" id="proceedBtn">Proceed to ID Card &rarr;</button>'+
+    '</div>'+
+    '<p class="adm-hint" style="margin-top:10px">Check the documents first, then click <b>Mark as Verified</b> to mark this student Verified. <b>Proceed to ID Card</b> only opens the card for live photo capture and printing — it does not verify the student.</p>'+
     '</div>';
     document.getElementById("stuBack").addEventListener("click",function(){
       if(currentCollege>-1){renderCollege(currentCollege);}else{renderDashboard();}
       scrollTop();
     });
     document.getElementById("proceedBtn").addEventListener("click",function(){renderCard();scrollTop();});
+    var vBtn=document.getElementById("verifyBtn");
+    if(vBtn&&!s.verified)vBtn.addEventListener("click",function(){
+      s.verified=true;
+      vBtn.innerHTML="&#10003; Verified";
+      vBtn.classList.add("verified-done");
+      vBtn.disabled=true;
+      document.getElementById("stuBadge").innerHTML=statusBadge(s);
+      document.getElementById("uidSlot").innerHTML=uidCardHTML(s);
+    });
     adminView.querySelectorAll("[data-doc]").forEach(function(b){
       b.addEventListener("click",function(){
         docModalTitle.textContent=b.getAttribute("data-doctitle")+" — "+s.name;
@@ -1606,34 +1632,48 @@ body.admin-mode .topbar,body.admin-mode header.site,body.admin-mode .float-cd,bo
     });
   }
 
-  /* ---------------- ID card + live capture + print ---------------- */
-  function idCardHTML(s){
+  /* ---------------- unified ID card + live capture + print ----------------
+     ONE black & white card holds every detail (name, Enrollment ID, college,
+     game, roll number, email, phone, status) with the passport photo and the
+     live photo side by side. Used on the student screen, on the ID card
+     screen, and as the only thing that prints. */
+  function uidCardHTML(s){
     var c=COLLEGES[s.ci], live=livePhotos[s.id];
-    return '<div class="idcard"><div class="idcard-head"><span class="idcard-title"><span class="t">Umang 2026–27 <span>ID Card</span></span><span class="org">Organised by GEC Bhojpur</span></span><span class="y">2026–27</span></div>'+
-    '<div class="idcard-body"><table>'+
-    '<tr><td>Name</td><td><b>'+s.name+'</b></td></tr>'+
-    '<tr><td>College</td><td>'+c.short+'</td></tr>'+
-    '<tr><td>Roll No.</td><td>'+s.roll+'</td></tr>'+
-    '<tr><td>Game</td><td>'+s.game+(s.detail?" ("+s.detail+")":"")+'</td></tr>'+
-    '<tr><td>Enrollment ID</td><td><b>'+s.id+'</b></td></tr></table>'+
-    '<div class="id-photos"><div class="id-photo"><span class="face">'+initials(s.name)+'</span><span>Passport Photo<br>(uploaded)</span></div>'+
-    '<div class="id-photo live">'+(live?'<img class="live-img" src="'+live+'" alt="Live photo of '+s.name+'">':'<span class="face">L</span><span>Live Photo<br>(not captured yet)</span>')+'</div></div></div>'+
-    '<div class="idcard-foot"><span>GEC Bhojpur · Inter-College Sports Fest</span><span>'+(s.verified?"Verified":"Verification Desk")+'</span></div></div>';
+    return '<div class="uidcard"><div class="uidcard-head"><span><span class="t">Umang 2026–27 ID Card</span><span class="org">Organised by GEC Bhojpur · Inter-College Sports Fest</span></span><span class="y">2026–27</span></div>'+
+    '<div class="uidcard-body"><table>'+
+    '<tr><td>Full Name</td><td><b>'+s.name+'</b></td></tr>'+
+    '<tr><td>Enrollment ID</td><td><b>'+s.id+'</b></td></tr>'+
+    '<tr><td>College</td><td>'+c.name+'</td></tr>'+
+    '<tr><td>Game</td><td>'+s.game+(s.detail?" — "+s.detail:"")+'</td></tr>'+
+    '<tr><td>Roll Number</td><td>'+s.roll+'</td></tr>'+
+    '<tr><td>Registration Number</td><td>'+s.reg+'</td></tr>'+
+    (s.team?'<tr><td>Team</td><td>'+s.team+(s.captain?" (Team Captain)":"")+'</td></tr>':"")+
+    '<tr><td>Email ID</td><td>'+s.email+'</td></tr>'+
+    '<tr><td>Phone Number</td><td>'+s.phone+'</td></tr>'+
+    '<tr><td>Status</td><td><span class="uid-status">'+(s.verified?"Verified":"Pending")+'</span></td></tr></table>'+
+    '<div class="uid-photos"><div class="uid-photo"><span class="face">'+initials(s.name)+'</span><span class="cap">Passport Photo<br>(uploaded)</span></div>'+
+    '<div class="uid-photo">'+(live?'<img class="live-img" src="'+live+'" alt="Live photo of '+s.name+'">':'<span class="face">L</span><span class="cap">Live Photo<br>(not captured yet)</span>')+'</div></div></div>'+
+    '<div class="uidcard-foot"><span>GEC Bhojpur · Verification Desk</span><span>'+s.id+'</span></div></div>';
   }
   function renderCard(){
     stopCam();
     var s=currentStudent; if(!s){renderDashboard();return;}
     var hasLive=!!livePhotos[s.id];
+    var noteText=!hasLive
+      ? "Print is locked: capture the student\u2019s live photo first. The Print ID Card button becomes active only after the live photo is attached to the card."
+      : (s.verified
+        ? "Live photo attached and this student is Verified. Only the ID card prints — nothing else on this page goes to the printer."
+        : "Live photo attached — Print ID Card is now active. Only the ID card prints. Printing does not verify the student; use Mark as Verified on the student screen.");
     adminView.innerHTML=
     '<div class="wrap">'+
     '<button type="button" class="adm-back" id="cardBack">&larr; Back to Student Details</button>'+
-    '<div class="adm-top"><div><h2 class="adm-title">Umang ID Card — '+s.name+'</h2><p class="adm-sub">Enrollment ID <b>'+s.id+'</b> · Capture the live photo, then print the card with the full details.</p></div><div>'+statusBadge(s)+'</div></div>'+
-    '<div class="adm-cardrow"><div id="cardSlot">'+idCardHTML(s)+'</div>'+
+    '<div class="adm-top"><div><h2 class="adm-title">Umang ID Card — '+s.name+'</h2><p class="adm-sub">Enrollment ID <b>'+s.id+'</b> · The card holds the full details and both photos. Capture the live photo to unlock printing.</p></div><div>'+statusBadge(s)+'</div></div>'+
+    '<div class="adm-cardrow"><div id="cardSlot">'+uidCardHTML(s)+'</div>'+
     '<div class="adm-cardtools">'+
     '<button type="button" class="adm-btn" id="camBtn">'+(hasLive?"Retake Live Photo":"Capture Live Photo")+'</button>'+
     '<div class="cam-panel" id="camPanel" hidden><video id="camVideo" autoplay playsinline muted></video><p class="cam-msg" id="camMsg" hidden></p><div class="cam-btns"><button type="button" class="adm-btn" id="camCapture">Capture Photo</button><button type="button" class="adm-btn line" id="camCancel">Cancel</button></div></div>'+
-    '<button type="button" class="adm-btn line" id="printBtn">Print ID Card</button>'+
-    '<p class="adm-note" id="cardNote">'+(s.verified?"This student is already verified. Printing again will give a duplicate copy.":"The printout has the ID card (both photos), the student\u2019s full details and the disclaimer lines. After printing, this student is marked Verified.")+'</p>'+
+    '<button type="button" class="adm-btn line" id="printBtn"'+(hasLive?"":" disabled")+'>Print ID Card</button>'+
+    '<p class="adm-note" id="cardNote">'+noteText+'</p>'+
     '</div></div></div>';
     document.getElementById("cardBack").addEventListener("click",function(){stopCam();renderStudent(s.id);scrollTop();});
     document.getElementById("printBtn").addEventListener("click",printStudentCard);
@@ -1670,29 +1710,17 @@ body.admin-mode .topbar,body.admin-mode header.site,body.admin-mode .float-cd,bo
   window.addEventListener("afterprint",function(){document.body.classList.remove("printing");});
   function printStudentCard(){
     var s=currentStudent; if(!s)return;
-    s.verified=true;
-    var c=COLLEGES[s.ci];
-    var rows=[
-      ["Full Name",s.name],["Enrollment ID",s.id],["College",c.name],
-      ["Game / Event",s.game+(s.detail?" — "+s.detail:"")],
-      ["Roll Number",s.roll],["Registration Number",s.reg],
-      ["Email ID",s.email],["Phone Number",s.phone],
-      ["Verification Status","Verified at the desk"]
-    ];
-    printRoot.innerHTML='<div class="psheet"><h2 class="psheet-title">Umang 2026–27 — Student ID Card &amp; Details</h2>'+
-      '<p class="psheet-sub">Inter-College Sports Fest · GEC Bhojpur · Verification Desk Printout</p>'+
-      idCardHTML(s)+
-      '<h3>Student Details</h3><table class="ptable">'+
-      rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join("")+
-      '</table>'+
-      '<div class="pdisc">'+
-      '<p>Disclaimer: This ID card is issued for Umang 2026–27 only and is valid on the fest days — 14, 15 and 16 December 2026. (Sample text — final wording to be decided)</p>'+
-      '<p>Disclaimer: This card is not a government identity document. The holder\u2019s identity was verified at the GEC Bhojpur desk against the original college ID card and registration slip. (Sample text — final wording to be decided)</p>'+
-      '<p>Disclaimer: If found, please return this card to the Umang help desk at GEC Bhojpur. (Sample text — final wording to be decided)</p>'+
-      '</div></div>';
+    /* Print stays blocked until the live photo has been captured and is
+       attached to the card. Printing never verifies a student — that is
+       done only by the Mark as Verified button on the student screen. */
+    if(!livePhotos[s.id])return;
+    /* ONLY the Umang ID card prints — no details table, no page chrome.
+       The empty pdisc-slot below the card is where the disclaimer lines
+       will be added later. */
+    printRoot.innerHTML='<div class="psheet">'+uidCardHTML(s)+
+      '<div class="pdisc-slot"></div></div>';
     doPrint();
-    var slot=document.getElementById("cardSlot"); if(slot)slot.innerHTML=idCardHTML(s);
-    var note=document.getElementById("cardNote"); if(note)note.textContent="Printed. This student is now marked Verified in the list.";
+    var note=document.getElementById("cardNote"); if(note)note.textContent="Printed — only the ID card was sent to the printer.";
   }
 
   /* ---------------- full list (PDF) ---------------- */
