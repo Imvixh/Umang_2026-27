@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { missingServerKeys } from "@/lib/config";
 import { collegeById } from "@/lib/colleges";
 import { gameBySlug } from "@/data/content";
+import { sendRegistrationEmails } from "@/lib/email";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -113,25 +114,54 @@ export async function POST(req: Request) {
     );
   }
 
-  // Duplicate pre-check: same person (college + registration number) already
-  // registered for THIS game?
-  for (const p of people) {
-    const { data: existing } = await db
+  // Duplicate rule (organiser's rule, 2026-12-05): a person is a DUPLICATE
+  // for THIS game only when their FULL data matches an existing student who
+  // is already registered for this game — name AND email AND phone AND
+  // registration number AND roll number, all together. A name match alone
+  // never blocks (two different students can share a name), and registering
+  // for a DIFFERENT game is always allowed.
+  const normText = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
+  interface StudentRow {
+    id: string;
+    enrollment_id: string;
+    full_name: string;
+    email: string;
+    mobile: string;
+    roll_number: string;
+    registration_number: string;
+  }
+  const allMatch = (s: StudentRow, p: PersonInput) =>
+    normText(s.full_name) === normText(p.fullName) &&
+    normText(s.email) === normText(p.email) &&
+    s.mobile.trim() === p.phone.trim() &&
+    normText(s.roll_number) === normText(p.rollNumber) &&
+    normText(s.registration_number) === normText(p.registrationNumber);
+
+  async function findSamePerson(p: PersonInput): Promise<StudentRow | null> {
+    const { data } = await db!
       .from("students")
-      .select("id, full_name")
-      .eq("college_id", college.id)
-      .eq("registration_number", p.registrationNumber.trim())
-      .maybeSingle();
-    if (existing) {
+      .select(
+        "id, enrollment_id, full_name, email, mobile, roll_number, registration_number",
+      )
+      .eq("college_id", college!.id)
+      .eq("registration_number", p.registrationNumber.trim());
+    if (!data) return null;
+    return (data as StudentRow[]).find((s) => allMatch(s, p)) ?? null;
+  }
+
+  // Duplicate pre-check: full-data match already registered for THIS game?
+  for (const p of people) {
+    const same = await findSamePerson(p);
+    if (same) {
       const { data: reg } = await db
         .from("registrations")
         .select("id")
-        .eq("student_id", existing.id)
+        .eq("student_id", same.id)
         .eq("game_id", gameRow.id)
         .maybeSingle();
       if (reg) {
         return bad(
-          `${existing.full_name} is already registered for ${game.name}. One student can register only once for the same game.`,
+          `${same.full_name} is already registered for ${game.name}. One student can register only once for the same game. If you think this is an error, please contact the ${game.name} coordinator directly.`,
           409,
         );
       }
@@ -167,8 +197,12 @@ export async function POST(req: Request) {
     return path;
   }
 
-  const created: { name: string; enrollmentId: string; studentId: string }[] =
-    [];
+  const created: {
+    name: string;
+    enrollmentId: string;
+    studentId: string;
+    email: string;
+  }[] = [];
   let registrationId: string | undefined;
 
   try {
@@ -176,17 +210,16 @@ export async function POST(req: Request) {
       const p = people[i];
       const regNo = p.registrationNumber.trim();
 
-      const { data: existing } = await db
-        .from("students")
-        .select("id, enrollment_id")
-        .eq("college_id", college.id)
-        .eq("registration_number", regNo)
-        .maybeSingle();
+      // Reuse the existing student row ONLY on a full-data match (the same
+      // all-match rule as the duplicate check). A partial match is a
+      // different record and gets its own new student + Enrollment ID.
+      const existing = await findSamePerson(p);
       if (existing) {
         created.push({
           name: p.fullName.trim(),
           enrollmentId: existing.enrollment_id,
           studentId: existing.id,
+          email: p.email.trim(),
         });
         continue;
       }
@@ -240,6 +273,7 @@ export async function POST(req: Request) {
         name: p.fullName.trim(),
         enrollmentId: student.enrollment_id,
         studentId: student.id,
+        email: p.email.trim(),
       });
     }
 
@@ -310,10 +344,31 @@ export async function POST(req: Request) {
       });
       if (error) {
         return bad(
-          `${person.name} is already registered for ${game.name}.`,
+          `${person.name} is already registered for ${game.name}. One student can register only once for the same game. If you think this is an error, please contact the ${game.name} coordinator directly.`,
           409,
         );
       }
+    }
+
+    // Confirmation emails — every participant gets their own Enrollment ID
+    // on the email THEY gave in the form; the captain's mail also carries
+    // the team Registration ID + the full team list. A mail failure must
+    // never fail the registration, so this is fully guarded.
+    try {
+      await sendRegistrationEmails({
+        gameName: game.name,
+        collegeName: college.name,
+        eventName: meta.event,
+        registrationId,
+        isTeam: isTeamLike,
+        people: created.map((c) => ({
+          name: c.name,
+          email: c.email,
+          enrollmentId: c.enrollmentId,
+        })),
+      });
+    } catch {
+      // SMTP not configured yet or a send failed — registration still stands.
     }
   } catch (err) {
     return bad(

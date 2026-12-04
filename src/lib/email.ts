@@ -1,0 +1,127 @@
+// Registration confirmation emails via SMTP (Gmail App Password).
+// Sender: the developer-profile Gmail (ervishalkumar.dev@gmail.com).
+// SMTP_USER / SMTP_PASS live ONLY in .env.local + Vercel env — never in code.
+// If SMTP is not configured, sending is skipped silently: a mail failure
+// must NEVER fail a registration (the Enrollment ID is also shown on the
+// success screen and stored in the database / admin panel).
+
+import nodemailer from "nodemailer";
+
+const SMTP_HOST = process.env.SMTP_HOST || "smtp.gmail.com";
+const SMTP_PORT = Number(process.env.SMTP_PORT || "465");
+const SMTP_USER = process.env.SMTP_USER || "";
+const SMTP_PASS = process.env.SMTP_PASS || "";
+const FROM_NAME = "Umang 2026-27 — GEC Bhojpur";
+
+export const emailConfigured = () => Boolean(SMTP_USER && SMTP_PASS);
+
+function transporter() {
+  return nodemailer.createTransport({
+    host: SMTP_HOST,
+    port: SMTP_PORT,
+    secure: SMTP_PORT === 465,
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
+  });
+}
+
+export interface MailPerson {
+  name: string;
+  email: string;
+  enrollmentId: string;
+}
+
+function esc(s: string) {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function mailHtml(opts: {
+  person: MailPerson;
+  gameName: string;
+  collegeName: string;
+  eventName?: string;
+  registrationId?: string;
+  teamList?: MailPerson[];
+  isCaptain: boolean;
+}) {
+  const { person, gameName, collegeName, eventName, registrationId, teamList, isCaptain } = opts;
+  const teamRows =
+    isCaptain && teamList && teamList.length > 1
+      ? `<p style="margin:18px 0 6px;font-weight:bold;color:#0a1730;">Your Team (Registration ID: ${esc(registrationId || "")})</p>
+         <table cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-size:14px;">
+           ${teamList
+             .map(
+               (m) =>
+                 `<tr><td style="border:1px solid #ddd;">${esc(m.name)}</td><td style="border:1px solid #ddd;font-weight:bold;">${esc(m.enrollmentId)}</td></tr>`,
+             )
+             .join("")}
+         </table>`
+      : "";
+  const teamLine =
+    registrationId && !isCaptain
+      ? ""
+      : registrationId
+        ? `<p style="margin:4px 0;">Team Registration ID: <strong>${esc(registrationId)}</strong></p>`
+        : "";
+  return `
+  <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#222;">
+    <div style="background:#0a1730;color:#ffffff;padding:20px 24px;border-radius:10px 10px 0 0;">
+      <div style="font-size:22px;font-weight:bold;">Umang 2026-27</div>
+      <div style="font-size:13px;color:#f5c542;">Patna Division Level &middot; Organised by GEC Bhojpur</div>
+    </div>
+    <div style="border:1px solid #e3e3e3;border-top:none;padding:22px 24px;border-radius:0 0 10px 10px;">
+      <p style="margin:0 0 10px;">Dear <strong>${esc(person.name)}</strong>,</p>
+      <p style="margin:0 0 14px;">Thank you for registering for <strong>${esc(gameName)}</strong>${eventName ? ` (${esc(eventName)})` : ""} at Umang 2026-27. Your registration is confirmed.</p>
+      <div style="background:#f7f7f5;border:1px dashed #0a1730;border-radius:8px;padding:14px 16px;text-align:center;margin:0 0 14px;">
+        <div style="font-size:12px;letter-spacing:2px;color:#666;">YOUR ENROLLMENT ID</div>
+        <div style="font-size:26px;font-weight:bold;color:#0a1730;">${esc(person.enrollmentId)}</div>
+      </div>
+      ${teamLine}
+      <p style="margin:4px 0;">College: <strong>${esc(collegeName)}</strong></p>
+      <p style="margin:4px 0;">Game: <strong>${esc(gameName)}</strong></p>
+      ${teamRows}
+      <p style="margin:16px 0 6px;font-weight:bold;color:#0a1730;">On the fest day (14, 15 &amp; 16 December 2026):</p>
+      <ul style="margin:0;padding-left:18px;line-height:1.7;">
+        <li>Show this Enrollment ID on your phone at the verification desk.</li>
+        <li>Bring 2 passport-size photographs.</li>
+        <li>Bring your <strong>original</strong> college ID card.</li>
+        <li>Bring your <strong>original</strong> registration slip.</li>
+        <li>Team captains: bring your college's original team list.</li>
+      </ul>
+      <p style="margin:16px 0 0;font-size:13px;color:#555;">Please keep this email safe. We look forward to seeing you at GEC Bhojpur.<br/>— Team Umang 2026-27, GEC Bhojpur</p>
+    </div>
+  </div>`;
+}
+
+export async function sendRegistrationEmails(opts: {
+  gameName: string;
+  collegeName: string;
+  eventName?: string;
+  registrationId?: string;
+  isTeam: boolean;
+  people: MailPerson[];
+}): Promise<void> {
+  if (!emailConfigured() || opts.people.length === 0) return;
+  const t = transporter();
+  const jobs = opts.people.map((person, idx) =>
+    t.sendMail({
+      from: `"${FROM_NAME}" <${SMTP_USER}>`,
+      to: person.email,
+      subject: `Umang 2026-27 — Your Enrollment ID for ${opts.gameName}`,
+      html: mailHtml({
+        person,
+        gameName: opts.gameName,
+        collegeName: opts.collegeName,
+        eventName: opts.eventName,
+        registrationId: opts.registrationId,
+        teamList: opts.isTeam ? opts.people : undefined,
+        isCaptain: idx === 0,
+      }),
+    }),
+  );
+  // One bad address must not stop the others.
+  await Promise.allSettled(jobs);
+}
