@@ -114,12 +114,15 @@ export async function POST(req: Request) {
     );
   }
 
-  // Duplicate rule (organiser's rule, 2026-12-05): a person is a DUPLICATE
-  // for THIS game only when their FULL data matches an existing student who
-  // is already registered for this game — name AND email AND phone AND
-  // registration number AND roll number, all together. A name match alone
-  // never blocks (two different students can share a name), and registering
-  // for a DIFFERENT game is always allowed.
+  // Identity rule (organiser's rule, 2026-12-05, revised in the same call):
+  // a person is the SAME student when FOUR things match together — name AND
+  // roll number AND registration number AND college. Only then is the
+  // existing Enrollment ID reused across games. Email and phone are NOT
+  // part of identity (a student may type a different email/phone in another
+  // game's form and is still the same person). If any of the four differs,
+  // it is a different student and a new Enrollment ID is issued.
+  // Duplicate = the same student (by this identity) registering again for
+  // the SAME game; registering for a DIFFERENT game is always allowed.
   const normText = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
   interface StudentRow {
     id: string;
@@ -130,12 +133,11 @@ export async function POST(req: Request) {
     roll_number: string;
     registration_number: string;
   }
-  const allMatch = (s: StudentRow, p: PersonInput) =>
+  const identityMatch = (s: StudentRow, p: PersonInput) =>
     normText(s.full_name) === normText(p.fullName) &&
-    normText(s.email) === normText(p.email) &&
-    s.mobile.trim() === p.phone.trim() &&
     normText(s.roll_number) === normText(p.rollNumber) &&
     normText(s.registration_number) === normText(p.registrationNumber);
+  // (college is matched by the college_id filter in the queries below.)
 
   async function findSamePerson(p: PersonInput): Promise<StudentRow | null> {
     const { data } = await db!
@@ -146,10 +148,10 @@ export async function POST(req: Request) {
       .eq("college_id", college!.id)
       .eq("registration_number", p.registrationNumber.trim());
     if (!data) return null;
-    return (data as StudentRow[]).find((s) => allMatch(s, p)) ?? null;
+    return (data as StudentRow[]).find((s) => identityMatch(s, p)) ?? null;
   }
 
-  // Duplicate pre-check: full-data match already registered for THIS game?
+  // Duplicate pre-check: same identity already registered for THIS game?
   for (const p of people) {
     const same = await findSamePerson(p);
     if (same) {
@@ -210,9 +212,10 @@ export async function POST(req: Request) {
       const p = people[i];
       const regNo = p.registrationNumber.trim();
 
-      // Reuse the existing student row ONLY on a full-data match (the same
-      // all-match rule as the duplicate check). A partial match is a
-      // different record and gets its own new student + Enrollment ID.
+      // Reuse the existing student row ONLY on an identity match (name +
+      // roll number + registration number + college — the same rule as the
+      // duplicate check). No identity match = a different student, who gets
+      // a new student record + a new Enrollment ID.
       const existing = await findSamePerson(p);
       if (existing) {
         created.push({
@@ -266,20 +269,24 @@ export async function POST(req: Request) {
           lastError = error?.message || "insert failed";
           // Fallback: if the database still carries the OLD unique rule on
           // (college_id, registration_number) — migration 00006 not run yet —
-          // a student who is already on record with this college +
-          // registration number must be REUSED, never blocked. This is what
-          // lets the same person register for a DIFFERENT game with the same
-          // data: one person, one Enrollment ID, many games. Duplicate is
-          // only ever the same person + the SAME game (registrations table).
+          // an insert can clash. Reuse the clashing row ONLY if it is the
+          // same identity (name + roll number + registration number +
+          // college); otherwise keep the error. One person = one
+          // Enrollment ID across many games; duplicate is only ever the
+          // same person + the SAME game (registrations table).
           if (/duplicate key|unique/i.test(lastError)) {
-            const { data: clash } = await db
+            const { data: clashRows } = await db
               .from("students")
-              .select("id, enrollment_id")
+              .select(
+                "id, enrollment_id, full_name, email, mobile, roll_number, registration_number",
+              )
               .eq("college_id", college.id)
-              .eq("registration_number", regNo)
-              .maybeSingle();
+              .eq("registration_number", regNo);
+            const clash = ((clashRows ?? []) as StudentRow[]).find((s) =>
+              identityMatch(s, p),
+            );
             if (clash) {
-              student = clash;
+              student = { id: clash.id, enrollment_id: clash.enrollment_id };
               break;
             }
           }

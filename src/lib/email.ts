@@ -73,7 +73,8 @@ function mailHtml(opts: {
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#222;">
     <div style="background:#0a1730;color:#ffffff;padding:20px 24px;border-radius:10px 10px 0 0;">
       <div style="font-size:22px;font-weight:bold;">Umang 2026-27</div>
-      <div style="font-size:13px;color:#f5c542;">Patna Division Level &middot; Organised by GEC Bhojpur</div>
+      <div style="font-size:13px;color:#f5c542;">Patna Division Level</div>
+      <div style="font-size:17px;font-weight:bold;color:#f5c542;">Organised by GEC Bhojpur</div>
     </div>
     <div style="border:1px solid #e3e3e3;border-top:none;padding:22px 24px;border-radius:0 0 10px 10px;">
       <p style="margin:0 0 10px;">Dear <strong>${esc(person.name)}</strong>,</p>
@@ -95,6 +96,10 @@ function mailHtml(opts: {
         <li>Team captains: bring your college's original team list.</li>
       </ul>
       <p style="margin:16px 0 0;font-size:13px;color:#555;">Please keep this email safe. We look forward to seeing you at GEC Bhojpur.<br/>— Team Umang 2026-27, GEC Bhojpur</p>
+      <div style="margin:18px 0 0;padding-top:12px;border-top:1px solid #e3e3e3;text-align:center;">
+        <div style="font-size:13px;color:#555;">Umang 2026-27 &middot; Patna Division Level</div>
+        <div style="font-size:17px;font-weight:bold;color:#0a1730;">Organised by GEC Bhojpur</div>
+      </div>
     </div>
   </div>`;
 }
