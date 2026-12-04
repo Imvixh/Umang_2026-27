@@ -262,7 +262,28 @@ export async function POST(req: Request) {
           .select("id, enrollment_id")
           .single();
         if (!error && data) student = data;
-        else lastError = error?.message || "insert failed";
+        else {
+          lastError = error?.message || "insert failed";
+          // Fallback: if the database still carries the OLD unique rule on
+          // (college_id, registration_number) — migration 00006 not run yet —
+          // a student who is already on record with this college +
+          // registration number must be REUSED, never blocked. This is what
+          // lets the same person register for a DIFFERENT game with the same
+          // data: one person, one Enrollment ID, many games. Duplicate is
+          // only ever the same person + the SAME game (registrations table).
+          if (/duplicate key|unique/i.test(lastError)) {
+            const { data: clash } = await db
+              .from("students")
+              .select("id, enrollment_id")
+              .eq("college_id", college.id)
+              .eq("registration_number", regNo)
+              .maybeSingle();
+            if (clash) {
+              student = clash;
+              break;
+            }
+          }
+        }
       }
       if (!student) throw new Error(lastError || "Could not save student.");
 

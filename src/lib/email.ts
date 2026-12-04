@@ -9,8 +9,11 @@ import nodemailer from "nodemailer";
 
 const SMTP_HOST = process.env.SMTP_HOST || "smtp.gmail.com";
 const SMTP_PORT = Number(process.env.SMTP_PORT || "465");
-const SMTP_USER = process.env.SMTP_USER || "";
-const SMTP_PASS = process.env.SMTP_PASS || "";
+const SMTP_USER = (process.env.SMTP_USER || "").trim();
+// Google shows the App Password in 4 groups with spaces for readability;
+// the real password has NO spaces, so strip them — with or without spaces
+// in .env.local / Vercel env, login works the same.
+const SMTP_PASS = (process.env.SMTP_PASS || "").replace(/\s+/g, "");
 const FROM_NAME = "Umang 2026-27 — GEC Bhojpur";
 
 export const emailConfigured = () => Boolean(SMTP_USER && SMTP_PASS);
