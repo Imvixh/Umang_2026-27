@@ -1,0 +1,155 @@
+# Umang 2026-27 — Admin Panel & Verification Desk Spec
+
+Noted down from Vishal Kumar's instructions on 2026-12-05. Changes will be made
+one by one from this list. The public site stays as it is — this spec is only
+for the admin side.
+
+## 1. Access & Security
+- The admin panel opens only at the `/admin` path of the site URL
+  (whatever host is used — GitHub, Cloudflare or Vercel).
+- Login is required: username + password + Google Authenticator (TOTP) code.
+  Only Vishal Kumar should be able to open the admin panel.
+- No public link to the admin panel anywhere on the homepage or game pages.
+- Note: in the design preview the login screen is only visual. Real
+  password + TOTP security will be wired in the actual build
+  (Next.js + Supabase).
+
+## 2. Enrollment ID Format (decided)
+- Format: 3-letter college code + dash + a unique number.
+  Examples: `BUX-10241`, `BKT-30715`.
+- Every student's Enrollment ID is unique — no two students ever share one.
+- College codes given by Vishal: Buxar = **BUX**, Bakhtiyarpur = **BKT**.
+- Sample codes used in the design for the other colleges
+  (PENDING Vishal's confirmation): Kaimur = KMR, Sasaram = SSR,
+  Chandi = CHN. (No Bhojpur code — see the correction below.)
+
+## 2A. CORRECTION — Bhojpur does NOT participate (2026-12-05)
+- Government Engineering College, Bhojpur is the HOST college. Its
+  students do NOT register and do NOT participate.
+- So Bhojpur is removed from every REGISTRATION-related place:
+  - Admin dashboard: no Bhojpur college card/column. Only 5
+    participating colleges: Buxar, Bakhtiyarpur, Kaimur, Sasaram, Chandi.
+  - Every registration form's college dropdown: Bhojpur is NOT an option.
+- Bhojpur STAYS on the public homepage as the host (colleges carousel
+  Host card, "Organised by GEC Bhojpur", ID card header) — that is
+  showcase, not registration.
+
+## 3. Dashboard (overview at a glance)
+- Design: SIMPLE, mostly black & white. The admin page is a working tool
+  that only the admin sees — no fancy/premium styling.
+- The six college cards may each use a different accent colour so colleges
+  are easy to tell apart.
+- From the dashboard alone it must be clear:
+  - Total registered students
+  - How many colleges have participated (of 5 — Bhojpur is host, not
+    a participant)
+  - Per-college registration counts (each college card)
+  - Per-game participation — how many participants/teams in Cricket,
+    how many in Kabaddi, and so on for all 9 games
+  - Total teams
+- The dashboard also carries the Enrollment ID search box and the
+  "Download Full List (PDF)" button (see point 8).
+
+## 4. Search
+- Students are searched by Enrollment ID (the main search).
+- Clicking a college card on the dashboard opens that college's student
+  list with the Enrollment ID search; searching an ID opens that
+  student's full detail page.
+
+## 5. Student Detail & Document Verification
+- The detail page shows ALL student details: name, roll number, email ID,
+  phone number, college, game/event, Enrollment ID.
+- It also shows the three documents the student submitted, each openable
+  large for verification:
+  1. Passport-size photo
+  2. College ID card photo
+  3. Registration slip
+- After checking the documents, a "Proceed" button continues the flow.
+
+## 6. ID Card, Live Photo & Print
+- Proceed opens the student's Umang ID card in EXACTLY the same format as
+  the approved sample ID card on the homepage — the student's uploaded
+  passport photo in its slot, the live-photo slot empty.
+- A "Capture Live Photo" button opens the laptop webcam; capturing the
+  photo attaches it into the ID card's live-photo slot (with Retake).
+- A "Print" button prints ONE page: the ID card (both photos) + the
+  student's full details (name, email ID, phone number, college,
+  Enrollment ID).
+- At the bottom of the printed page: 2–3 disclaimer sentences.
+  WORDING NOT DECIDED YET — placeholder lines for now, Vishal will
+  finalise them later.
+- After printing, the student is marked "Verified" in the list.
+
+## 7. (Reserved — verified list / counts update on the dashboard
+  as verification proceeds on fest day.)
+
+## 8. Full List PDF Export
+- One button on the dashboard downloads the FULL list of all registered
+  students (400–500) as a single PDF.
+- Excel-sheet-style table: one row per student, with the student's photo
+  beside the details — Enrollment ID, name, college, game, roll number,
+  phone number, email ID.
+
+## 9. Detailed Flows (noted 2026-12-05, before designing further)
+
+### Flow A — Verification desk: search to print-out (fest day)
+1. Admin opens `/admin` and logs in (password + Google Authenticator code).
+2. Dashboard opens: totals, 5 college cards, per-game counts.
+3. A student arrives and tells his college (e.g. Buxar). Admin clicks the
+   Buxar card on the dashboard.
+4. That college's student list opens, with the Enrollment ID search box
+   on top.
+5. Admin types the student's Enrollment ID → the student's full detail
+   page opens (name, roll number, email, phone, college, game,
+   Enrollment ID).
+6. Admin clicks each submitted document to view it large, one by one —
+   college ID card photo, registration slip, passport-size photo — and
+   verifies each against the student standing in front of him.
+7. Admin clicks "Proceed".
+8. The student's Umang ID card opens (same sample format), with his
+   uploaded passport photo already in its slot.
+9. Admin clicks "Capture Live Photo" → webcam preview opens → Capture →
+   the live photo attaches into the ID card's live-photo slot, beside
+   the passport photo. (Retake if needed.)
+10. Admin clicks "Print" → one page prints: the ID card (both photos) +
+    full details (name, email ID, phone number, college, Enrollment ID)
+    + the disclaimer lines at the bottom of the page.
+11. The student is marked "Verified"; admin moves to the next student.
+
+### Flow B — Full list download (after registration closes)
+- Registration will close around 12–13 December 2026. On the 13th,
+  Vishal will download the complete list.
+1. Admin logs in → dashboard.
+2. Clicks "Download Full List (PDF)".
+3. One PDF is generated with ALL registered students (expected 400–500):
+   an Excel-sheet-style table, one row per student — photo beside
+   Enrollment ID, name, college, game, roll number, phone, email.
+4. The same view can also be printed directly from the browser.
+
+### Flow C — Dashboard at a glance
+- Top row: big-number stat cards — Total Students, Colleges Participated
+  (of 5), Total Teams, Total Games.
+- Middle: one card per participating college (5), each with its own
+  colour — registered students + teams from that college. Clicking a
+  card goes to Flow A, step 3.
+- Below: one row/card per game (9) — teams + participants in that game.
+- Enrollment ID search box stays visible on the dashboard itself too,
+  so a student can also be searched directly without picking a college.
+
+## Open items (only Vishal can decide)
+- [ ] Confirm the 3 remaining college codes: KMR, SSR, CHN.
+- [ ] Final wording of the 2–3 disclaimer sentences on the printed page.
+- [ ] Admin login credentials + TOTP setup — at real-build time.
+- [x] CONFIRMED (2026-12-05): Bhojpur removal is for registration/admin
+      only; the homepage keeps Bhojpur as Host College. Reason: Bhojpur
+      will represent its team directly — it does not need registration.
+
+## Status
+- 2026-12-05: First design version of the admin panel is being built in
+  the Design 3 preview from this spec (simple black & white admin theme,
+  colourful college cards, Bhojpur removed from admin + registration
+  dropdowns). Further changes will be made one by one from this list
+  after Vishal reviews it.
+- After the design is approved: prepare a localhost version in the
+  project folder so Vishal can run it himself in VS Code (localhost)
+  and verify the full flow on his own laptop.
