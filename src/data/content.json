@@ -1,0 +1,301 @@
+{
+ "colleges": [
+  {
+   "name": "Government Engineering College, Bhojpur",
+   "img": "/design/img-12.jpg",
+   "host": true,
+   "addr": "Arrah, Bhojpur, Bihar"
+  },
+  {
+   "name": "Government Engineering College, Buxar",
+   "img": "/design/img-13.jpg",
+   "addr": "Mahdah, Itarhi Road, Buxar, Bihar"
+  },
+  {
+   "name": "Bakhtiyarpur College of Engineering",
+   "img": "/design/img-14.jpg",
+   "addr": "Champapur, Dedaur, Bakhtiyarpur, Patna, Bihar"
+  },
+  {
+   "name": "Government Engineering College, Kaimur",
+   "img": "/design/img-15.jpg",
+   "addr": "Jaitpur Kalan, Bhagwanpur, Kaimur (Bhabua), Bihar"
+  },
+  {
+   "name": "Shershah Engineering College, Sasaram",
+   "img": "/design/img-16.jpg",
+   "addr": "Barki Kharari, Kargahar, Sasaram, Rohtas, Bihar"
+  },
+  {
+   "name": "Nalanda College of Engineering, Chandi",
+   "img": "/design/img-17.jpg",
+   "addr": "Gokhulpur, Chandi, Nalanda, Bihar"
+  }
+ ],
+ "games": [
+  {
+   "no": "01",
+   "cat": "Team Game",
+   "name": "Cricket",
+   "img": "/design/img-18.jpg",
+   "desc": "The crown jewel of Umang — leather-ball battles on the main ground where every six shakes the boundary ropes. Bring your best squad, your loudest supporters, and fight for the trophy every college wants to lift.",
+   "meta": [
+    "Team Game",
+    "Captain + 14 Players"
+   ],
+   "about": "One team from each participating college will play in cricket, on the college's main ground. The captain registers the entire squad — Captain + 14 Players — adding every member one by one. This squad limit is per college — one team per college.",
+   "points": [
+    "Squad size: Captain + 14 Players (per college)",
+    "The captain registers the whole team (Add Member style)",
+    "Every player's photo and details are required separately",
+    "The rule book and schedule will be on the game page soon"
+   ]
+  },
+  {
+   "no": "02",
+   "cat": "Team Game",
+   "name": "Kabaddi",
+   "img": "/design/img-19.jpg",
+   "desc": "Mud, muscle and lightning raids — kabaddi at Umang is pure raw energy. One fearless raider against seven defenders, and every single raid can flip the whole match in seconds.",
+   "meta": [
+    "Team Game",
+    "Captain + 9 Players"
+   ],
+   "about": "Kabaddi will be played on the college kabaddi court, one team from each participating college. The captain registers the entire squad — Captain + 9 Players — adding every member one by one. This squad limit is per college — one team per college.",
+   "points": [
+    "Squad size: Captain + 9 Players (per college)",
+    "The captain registers the whole team (Add Member style)",
+    "Every player's photo and details are required separately",
+    "Rules and the coordinator's contact will be on the game page"
+   ]
+  },
+  {
+   "no": "03",
+   "cat": "Team Game",
+   "name": "Badminton",
+   "img": "/design/img-20.jpg",
+   "desc": "A feather-light shuttle and rallies at lightning speed — badminton is all about sharp smashes, quick feet and nerves of steel. Every point on the indoor court is earned the hard way.",
+   "meta": [
+    "Team Game",
+    "Captain + 3 Players"
+   ],
+   "about": "Badminton will be played on the indoor court, one team from each participating college. The captain registers the entire squad — Captain + 3 Players — adding every member one by one. This squad limit is per college — one team per college.",
+   "points": [
+    "Squad size: Captain + 3 Players (per college)",
+    "The captain registers the whole team (Add Member style)",
+    "Every player's photo and details are required separately",
+    "It is better to bring your own racket"
+   ]
+  },
+  {
+   "no": "04",
+   "cat": "Team Game",
+   "name": "Volleyball",
+   "img": "/design/img-21.jpg",
+   "desc": "High jumps, thundering spikes and rallies that simply refuse to end. On the volleyball court six players move as one — and the crowd feels every single point from the first serve to the last.",
+   "meta": [
+    "Team Game",
+    "Captain + 8 Players"
+   ],
+   "about": "Volleyball will be played on the college volleyball court, one team from each participating college. The captain registers the entire squad — Captain + 8 Players — adding every member one by one. This squad limit is per college — one team per college.",
+   "points": [
+    "Squad size: Captain + 8 Players (per college)",
+    "The captain registers the whole team (Add Member style)",
+    "Every member's photo and details are required",
+    "The rule book will be on the game page soon"
+   ]
+  },
+  {
+   "no": "05",
+   "cat": "Individual",
+   "name": "Athletics",
+   "img": "/design/img-22.jpg",
+   "desc": "Raw speed and pure power — sprints, Javelin, Shot Put and more on the college track and field. In athletics you race more than the others: you race your own limits, every single time.",
+   "meta": [
+    "Individual",
+    "Track & Field"
+   ],
+   "about": "Athletics includes several events — Javelin Throw, Shot Put and running events. Every student registers for their chosen event(s); the final event list will come with the schedule.",
+   "points": [
+    "A separate entry for each event",
+    "Your single Enrollment ID works for all your events",
+    "Event-wise timings will be in the schedule"
+   ]
+  },
+  {
+   "no": "06",
+   "cat": "Team Game",
+   "name": "Carrom",
+   "img": "/design/img-23.jpg",
+   "desc": "The Queen is waiting to be covered. Carrom is a battle of angles, touch and nerves in the indoor games hall — where one perfect strike can change the entire board.",
+   "meta": [
+    "Team Game",
+    "Captain + 3 Players"
+   ],
+   "about": "Carrom will be played in the indoor games hall, one team from each participating college. The captain registers the entire squad — Captain + 3 Players — adding every member one by one. This squad limit is per college — one team per college.",
+   "points": [
+    "Squad size: Captain + 3 Players (per college)",
+    "The captain registers the whole team (Add Member style)",
+    "Every player's photo and details are required separately",
+    "You may bring your own striker; boards will be the college's"
+   ]
+  },
+  {
+   "no": "07",
+   "cat": "Individual",
+   "name": "Chess",
+   "img": "/design/img-24.jpg",
+   "desc": "Sixty-four squares, complete silence, and a war of minds. Chess at Umang is where patience beats power — one wrong move, and the whole game turns on its head.",
+   "meta": [
+    "Individual",
+    "Indoor Hall"
+   ],
+   "about": "Chess will be played in the indoor hall, with players from all six colleges facing each other over the board. Chess clocks will be provided by the college; the player with the most points at the end becomes the champion.",
+   "points": [
+    "Single student registration",
+    "No need to bring your own chess clock — the college will provide one",
+    "Tie-break rules will be in the rule book"
+   ]
+  },
+  {
+   "no": "08",
+   "cat": "Individual",
+   "name": "Table Tennis",
+   "img": "/design/img-25.jpg",
+   "desc": "Blink and you will miss it. Table tennis is all reflex and spin — fast hands, faster thinking, and rallies that are over before the crowd can even react.",
+   "meta": [
+    "Individual",
+    "Indoor Hall"
+   ],
+   "about": "Table tennis singles matches will run through the day on the indoor hall tables. The match draw and timings will be published after registration closes.",
+   "points": [
+    "Single student registration",
+    "It is better to bring your own racket",
+    "The draw and timings will be in the schedule"
+   ]
+  },
+  {
+   "no": "09",
+   "cat": "Stage Events",
+   "name": "Culture & Arts",
+   "img": "/design/img-26.jpg",
+   "desc": "When the grounds rest, the stage lights up. Dance, music and performances from all six colleges — Culture & Arts is where Umang shows its colours, rhythm and heart beyond the playing field.",
+   "meta": [
+    "Group & Solo",
+    "Main Stage"
+   ],
+   "about": "Culture & Arts brings the stage events of Umang — group dance, solo performances, singing and more, from all six colleges. Register your act here; the stage programme and timings will be announced with the schedule.",
+   "points": [
+    "Group and solo entries are both welcome",
+    "Register your act with every performer's details",
+    "The stage schedule will be announced soon"
+   ]
+  }
+ ],
+ "gpExtra": [
+  {
+   "slug": "cricket",
+   "ground": "Main Cricket Ground, GEC Bhojpur",
+   "venue": "Main Ground",
+   "groundDesc": "The main cricket ground of GEC Bhojpur — a full-size field with a prepared pitch, boundary ropes and seating for supporters from all six colleges. This is where the opening match and the final will be played.",
+   "gallery": [
+    "/design/img-27.jpg",
+    "/design/img-28.jpg"
+   ],
+   "regType": "team",
+   "limit": 14
+  },
+  {
+   "slug": "kabaddi",
+   "ground": "Kabaddi Court, Sports Complex, GEC Bhojpur",
+   "venue": "Kabaddi Court",
+   "groundDesc": "The college kabaddi court with a proper mat surface and marked lines, right beside the main ground — so the crowd from the cricket matches can walk over and fill the stands for every raid.",
+   "gallery": [
+    "/design/img-29.jpg",
+    "/design/img-30.jpg"
+   ],
+   "regType": "team",
+   "limit": 9
+  },
+  {
+   "slug": "badminton",
+   "ground": "Indoor Badminton Court, GEC Bhojpur",
+   "venue": "Indoor Court",
+   "groundDesc": "The indoor badminton court with wooden flooring and proper lighting for fast rallies through the day. Match draws will be displayed on the court notice board.",
+   "gallery": [
+    "/design/img-31.jpg",
+    "/design/img-32.jpg"
+   ],
+   "regType": "team",
+   "limit": 3
+  },
+  {
+   "slug": "volleyball",
+   "ground": "Volleyball Court, GEC Bhojpur",
+   "venue": "Volleyball Court",
+   "groundDesc": "The outdoor volleyball court next to the main ground, with a fresh net and marked court lines. Matches run through the day with referees from the organising team.",
+   "gallery": [
+    "/design/img-33.jpg",
+    "/design/img-34.jpg"
+   ],
+   "regType": "team",
+   "limit": 8
+  },
+  {
+   "slug": "athletics",
+   "ground": "Athletics Track & Field, GEC Bhojpur",
+   "venue": "Track & Field",
+   "groundDesc": "The college track and field area — sprints on the track, and Javelin and Shot Put in the dedicated field-events zone with measured throwing sectors.",
+   "gallery": [
+    "/design/img-35.jpg",
+    "/design/img-36.jpg"
+   ],
+   "regType": "individual"
+  },
+  {
+   "slug": "carrom",
+   "ground": "Indoor Games Hall, GEC Bhojpur",
+   "venue": "Indoor Games Hall",
+   "groundDesc": "The indoor games hall with carrom boards arranged for team matches, away from the noise of the ground so players can concentrate on every strike.",
+   "gallery": [
+    "/design/img-37.jpg",
+    "/design/img-38.jpg"
+   ],
+   "regType": "team",
+   "limit": 3
+  },
+  {
+   "slug": "chess",
+   "ground": "Indoor Games Hall, GEC Bhojpur",
+   "venue": "Indoor Games Hall",
+   "groundDesc": "A quiet corner of the indoor games hall set up only for chess — boards and chess clocks on every table, with complete silence maintained during play.",
+   "gallery": [
+    "/design/img-39.jpg",
+    "/design/img-40.jpg"
+   ],
+   "regType": "individual"
+  },
+  {
+   "slug": "table-tennis",
+   "ground": "Indoor Games Hall, GEC Bhojpur",
+   "venue": "Indoor Games Hall",
+   "groundDesc": "Table tennis tables in the indoor games hall, with matches running back-to-back through the day as per the published draw.",
+   "gallery": [
+    "/design/img-41.jpg",
+    "/design/img-42.jpg"
+   ],
+   "regType": "individual"
+  },
+  {
+   "slug": "culture-arts",
+   "ground": "Main Stage & Auditorium Area, GEC Bhojpur",
+   "venue": "Main Stage",
+   "groundDesc": "The main stage of the fest — where the grounds rest in the evening and the stage lights up with dance, music and performances from all six colleges.",
+   "gallery": [
+    "/design/img-43.jpg",
+    "/design/img-44.jpg"
+   ],
+   "regType": "group"
+  }
+ ]
+}

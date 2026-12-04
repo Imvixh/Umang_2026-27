@@ -1,0 +1,71 @@
+/* Additions on top of the extracted Design 3 stylesheet (site.css stays
+   byte-identical to the approved design). Only what the real build needs:
+   footer credit is now a real link, form feedback states, success panel. */
+
+.credit a {
+  background: none;
+  border: 0;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 6px 4px;
+  min-height: 36px;
+  display: inline-block;
+}
+.credit a:hover {
+  color: #fff;
+}
+
+.reg-form .f-field input[type="text"],
+.reg-form .f-field input[type="email"],
+.reg-form .f-field input[type="tel"],
+.reg-form .f-field select {
+  width: 100%;
+}
+
+.reg-error {
+  background: #fdecec;
+  border: 1px solid #e5a3a3;
+  color: #8c1d1d;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 16px;
+  font-size: 0.95rem;
+}
+
+.reg-success {
+  background: #eef9ee;
+  border: 1px solid #9ed09e;
+  color: #14532d;
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-top: 8px;
+}
+.reg-success h3 {
+  margin: 0 0 8px;
+}
+.reg-success table {
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+.reg-success td {
+  padding: 4px 14px 4px 0;
+  vertical-align: top;
+}
+.reg-success td:first-child {
+  color: #3f6212;
+  white-space: nowrap;
+}
+
+.reg-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.squad-full {
+  color: #b91c1c;
+  font-weight: 700;
+}

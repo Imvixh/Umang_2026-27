@@ -1,0 +1,332 @@
+import { NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { missingServerKeys } from "@/lib/config";
+import { collegeById } from "@/lib/colleges";
+import { gameBySlug } from "@/data/content";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+interface PersonInput {
+  fullName: string;
+  rollNumber: string;
+  registrationNumber: string;
+  email: string;
+  phone: string;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[6-9][0-9]{9}$/;
+
+function bad(message: string, status = 400) {
+  return NextResponse.json({ error: message }, { status });
+}
+
+export async function POST(req: Request) {
+  const missing = missingServerKeys();
+  if (missing.length > 0) {
+    return bad(
+      `Registration is not open yet — the server is missing configuration (${missing.join(", ")}). Please inform the organising team.`,
+      503,
+    );
+  }
+  const db = createAdminClient();
+  if (!db) return bad("Registration is not open yet.", 503);
+
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return bad("Could not read the submitted form. Please try again.");
+  }
+
+  let meta: {
+    gameSlug: string;
+    collegeId: number;
+    event?: string;
+    actTitle?: string;
+    people: PersonInput[];
+  };
+  try {
+    meta = JSON.parse(String(form.get("meta") || ""));
+  } catch {
+    return bad("The form data was incomplete. Please fill the form again.");
+  }
+
+  const game = gameBySlug(meta.gameSlug);
+  if (!game) return bad("Unknown game.");
+  const college = collegeById(Number(meta.collegeId));
+  if (!college)
+    return bad("Please select one of the five participating colleges.");
+
+  const isTeamLike = game.regType === "team" || game.regType === "group";
+  const people = meta.people || [];
+  if (people.length === 0) return bad("No participant details were received.");
+  if (!isTeamLike && people.length !== 1)
+    return bad("Individual games take one registration per student.");
+  if (isTeamLike && game.limit != null && people.length - 1 > game.limit) {
+    return bad(
+      `Squad limit reached — a ${game.name} team can have the captain plus ${game.limit} players.`,
+    );
+  }
+  if (game.regType === "group" && !meta.event)
+    return bad("Please select the event for Culture & Arts.");
+
+  for (let i = 0; i < people.length; i++) {
+    const p = people[i];
+    if (
+      !p.fullName?.trim() ||
+      !p.rollNumber?.trim() ||
+      !p.registrationNumber?.trim() ||
+      !EMAIL_RE.test(p.email || "") ||
+      !PHONE_RE.test(p.phone || "")
+    ) {
+      return bad(
+        `Please check the details of ${p.fullName || `participant ${i + 1}`} — name, roll number, registration number, a valid email and a 10-digit mobile number are all required.`,
+      );
+    }
+    for (const kind of ["photo", "idcard", "slip"] as const) {
+      const f = form.get(`p${i}_${kind}`);
+      if (!(f instanceof File) || f.size === 0) {
+        return bad(
+          `Passport photo, college ID card photo and registration slip are compulsory for every participant (${p.fullName}).`,
+        );
+      }
+      if (f.size > 8 * 1024 * 1024) {
+        return bad(
+          `One of ${p.fullName}'s files is too large. Please upload a smaller photo.`,
+        );
+      }
+    }
+  }
+
+  // Game row from the database (source of truth for ids)
+  const { data: gameRow, error: gameErr } = await db
+    .from("games")
+    .select("id")
+    .eq("slug", game.slug)
+    .single();
+  if (gameErr || !gameRow) {
+    return bad(
+      "Registration for this game is not open yet. Please try again later.",
+      503,
+    );
+  }
+
+  // Duplicate pre-check: same person (college + registration number) already
+  // registered for THIS game?
+  for (const p of people) {
+    const { data: existing } = await db
+      .from("students")
+      .select("id, full_name")
+      .eq("college_id", college.id)
+      .eq("registration_number", p.registrationNumber.trim())
+      .maybeSingle();
+    if (existing) {
+      const { data: reg } = await db
+        .from("registrations")
+        .select("id")
+        .eq("student_id", existing.id)
+        .eq("game_id", gameRow.id)
+        .maybeSingle();
+      if (reg) {
+        return bad(
+          `${existing.full_name} is already registered for ${game.name}. One student can register only once for the same game.`,
+          409,
+        );
+      }
+    }
+  }
+
+  async function nextNumber(code: string): Promise<number | null> {
+    const { data, error } = await db!.rpc("next_enrollment_number", {
+      p_code: code,
+    });
+    if (!error && typeof data === "number") return data;
+    return null; // counter migration not run yet — caller falls back
+  }
+
+  async function newEnrollmentId(): Promise<string> {
+    const n = await nextNumber(college!.code);
+    if (n !== null) return `${college!.code}-${n}`;
+    // Fallback (migration 20261205000002 not run): random 5-digit suffix;
+    // the unique constraint on enrollment_id keeps IDs collision-free and
+    // the insert loop below retries on a clash.
+    return `${college!.code}-${10000 + Math.floor(Math.random() * 89999)}`;
+  }
+
+  async function upload(file: File, path: string, bucket: string) {
+    const buf = Buffer.from(await file.arrayBuffer());
+    const { error } = await db!
+      .storage.from(bucket)
+      .upload(path, buf, {
+        contentType: file.type || "image/jpeg",
+        upsert: true,
+      });
+    if (error) throw new Error(`upload failed: ${error.message}`);
+    return path;
+  }
+
+  const created: { name: string; enrollmentId: string; studentId: string }[] =
+    [];
+  let registrationId: string | undefined;
+
+  try {
+    for (let i = 0; i < people.length; i++) {
+      const p = people[i];
+      const regNo = p.registrationNumber.trim();
+
+      const { data: existing } = await db
+        .from("students")
+        .select("id, enrollment_id")
+        .eq("college_id", college.id)
+        .eq("registration_number", regNo)
+        .maybeSingle();
+      if (existing) {
+        created.push({
+          name: p.fullName.trim(),
+          enrollmentId: existing.enrollment_id,
+          studentId: existing.id,
+        });
+        continue;
+      }
+
+      const base = `students/${college.code}/${encodeURIComponent(regNo)}`;
+      const passportPath = await upload(
+        form.get(`p${i}_photo`) as File,
+        `${base}/passport.jpg`,
+        "umang-photos",
+      );
+      const idCardPath = await upload(
+        form.get(`p${i}_idcard`) as File,
+        `${base}/id-card.jpg`,
+        "umang-documents",
+      );
+      const slipPath = await upload(
+        form.get(`p${i}_slip`) as File,
+        `${base}/slip.jpg`,
+        "umang-documents",
+      );
+
+      let student: { id: string; enrollment_id: string } | null = null;
+      let lastError = "";
+      for (let attempt = 0; attempt < 6 && !student; attempt++) {
+        const enrollmentId = await newEnrollmentId();
+        const { data, error } = await db
+          .from("students")
+          .insert({
+            enrollment_id: enrollmentId,
+            full_name: p.fullName.trim(),
+            college_id: college.id,
+            roll_number: p.rollNumber.trim(),
+            registration_number: regNo,
+            email: p.email.trim(),
+            mobile: p.phone.trim(),
+            passport_photo_path: passportPath,
+            id_card_path: idCardPath,
+            slip_path: slipPath,
+          })
+          .select("id, enrollment_id")
+          .single();
+        if (!error && data) student = data;
+        else lastError = error?.message || "insert failed";
+      }
+      if (!student) throw new Error(lastError || "Could not save student.");
+
+      await db
+        .from("verifications")
+        .insert({ student_id: student.id, status: "pending" });
+      created.push({
+        name: p.fullName.trim(),
+        enrollmentId: student.enrollment_id,
+        studentId: student.id,
+      });
+    }
+
+    let teamId: string | null = null;
+
+    if (isTeamLike) {
+      const captain = created[0];
+      let regId: string | null = null;
+      const n = await nextNumber("TEAM");
+      if (n !== null) regId = `UMANG27-TEAM-${n}`;
+      for (let attempt = 0; attempt < 6 && !teamId; attempt++) {
+        const candidate =
+          regId ?? `UMANG27-TEAM-${10000 + Math.floor(Math.random() * 89999)}`;
+        const { data: team, error } = await db
+          .from("teams")
+          .insert({
+            registration_id: candidate,
+            game_id: gameRow.id,
+            team_name:
+              game.regType === "group"
+                ? (meta.actTitle || "Culture & Arts Act").trim()
+                : `${college.name} — ${game.name} Team`,
+            captain_id: captain.studentId,
+            ...(meta.event ? { event_name: meta.event } : {}),
+          })
+          .select("id, registration_id")
+          .single();
+        if (!error && team) {
+          teamId = team.id;
+          registrationId = team.registration_id;
+        } else if (error && !/event_name/.test(error.message)) {
+          // If the event_name column migration has not been run yet, retry
+          // without it and fold the event into the team name instead.
+          const { data: team2, error: err2 } = await db
+            .from("teams")
+            .insert({
+              registration_id: candidate,
+              game_id: gameRow.id,
+              team_name:
+                game.regType === "group"
+                  ? `${(meta.actTitle || "Culture & Arts Act").trim()} (${meta.event})`
+                  : `${college.name} — ${game.name} Team`,
+              captain_id: captain.studentId,
+            })
+            .select("id, registration_id")
+            .single();
+          if (!err2 && team2) {
+            teamId = team2.id;
+            registrationId = team2.registration_id;
+          }
+        }
+        regId = null; // next attempt (if any) uses a fresh random suffix
+      }
+      if (!teamId) throw new Error("Could not create the team record.");
+
+      for (const member of created.slice(1)) {
+        await db
+          .from("team_members")
+          .insert({ team_id: teamId, student_id: member.studentId });
+      }
+    }
+
+    for (const person of created) {
+      const { error } = await db.from("registrations").insert({
+        student_id: person.studentId,
+        game_id: gameRow.id,
+        team_id: teamId,
+      });
+      if (error) {
+        return bad(
+          `${person.name} is already registered for ${game.name}.`,
+          409,
+        );
+      }
+    }
+  } catch (err) {
+    return bad(
+      `Registration could not be completed (${err instanceof Error ? err.message : "server error"}). Please try again.`,
+      500,
+    );
+  }
+
+  return NextResponse.json({
+    registrationId,
+    people: created.map((c) => ({
+      name: c.name,
+      enrollmentId: c.enrollmentId,
+    })),
+  });
+}
