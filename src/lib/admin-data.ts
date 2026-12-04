@@ -25,7 +25,16 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     db.from("verifications").select("status"),
     db.from("games").select("id, slug"),
   ]);
-  if (studentsRes.error) return null;
+  if (studentsRes.error) {
+    // Log the real reason in the server terminal (dev console / Vercel logs)
+    // so a red dashboard banner can be diagnosed instead of guessed.
+    console.error(
+      "[admin] students query failed:",
+      studentsRes.error.code,
+      studentsRes.error.message,
+    );
+    return null;
+  }
 
   const students = studentsRes.data ?? [];
   const teams = teamsRes.data ?? [];

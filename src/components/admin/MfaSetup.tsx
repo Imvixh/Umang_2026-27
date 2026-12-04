@@ -77,18 +77,9 @@ export default function MfaSetup() {
   }
 
   if (state === "loading") return null;
-  if (state === "done") {
-    return (
-      <div className="adm-card">
-        <h2>Two-Step Verification (Google Authenticator)</h2>
-        <p style={{ margin: 0, color: "#555" }}>
-          Status: <b style={{ color: "#15803d" }}>ON</b> — a 6-digit
-          authenticator code is required at login.
-        </p>
-        {msg && <p style={{ marginTop: 10 }}>{msg}</p>}
-      </div>
-    );
-  }
+  // Once the authenticator is set up, show nothing on the dashboard —
+  // the login flow still asks for the 6-digit code every time.
+  if (state === "done") return null;
   return (
     <div className="adm-card">
       <h2>Two-Step Verification (Google Authenticator)</h2>
