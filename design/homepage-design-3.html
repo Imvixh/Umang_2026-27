@@ -408,6 +408,158 @@ footer a:hover{color:var(--gold)}
 .modal-body ul{margin:0 0 12px;padding-left:20px;font-size:.95rem;color:#d5deee}
 .modal-body li{margin-bottom:6px}
 
+/* ---------- admin panel : #/admin — SIMPLE black & white working tool.
+   Only the admin sees this, so no dark premium theme and no effects here:
+   white pages, black text, plain borders, big clear numbers.
+   The only colour is one accent per college card on the dashboard. ---------- */
+body.admin-mode .topbar,body.admin-mode header.site,body.admin-mode .float-cd,body.admin-mode footer{display:none}
+#adminView{background:#fff;color:#141414;min-height:100vh;padding:30px 0 64px;font-size:16px}
+#adminView .wrap{max-width:1120px}
+.adm-title{font-family:"Work Sans",sans-serif;text-transform:none;letter-spacing:0;font-size:1.65rem;font-weight:800;color:#111;margin:0}
+.adm-sub{color:#555;margin:4px 0 0;font-size:.95rem}
+.adm-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.adm-actions{display:flex;gap:10px;flex-wrap:wrap}
+.adm-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;background:#111;color:#fff;border:2px solid #111;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;text-decoration:none}
+.adm-btn:hover{background:#333;border-color:#333}
+.adm-btn.line{background:#fff;color:#111}
+.adm-btn.line:hover{background:#eee}
+.adm-btn:disabled{opacity:.45;cursor:not-allowed}
+.adm-back{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #999;color:#111;padding:9px 16px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;margin-bottom:20px;min-height:44px}
+.adm-back:hover{background:#eee}
+.adm-tag{display:inline-block;border:1px solid #999;color:#555;font-size:.7rem;font-weight:700;padding:1px 8px;letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
+/* login */
+.login-wrap{max-width:440px;margin:5vh auto 0}
+.login-card{background:#fff;border:1px solid #bbb;border-top:6px solid #111;padding:28px}
+.login-card h2{font-family:"Work Sans",sans-serif;text-transform:none;letter-spacing:0;margin:0 0 2px;font-size:1.55rem;color:#111}
+.login-sub{margin:0 0 20px;color:#555;font-size:.92rem}
+.login-card .f-field{margin-bottom:14px}
+.login-card .f-field label{color:#333}
+.login-card .f-field input{background:#fff;border:1px solid #999;color:#111}
+.login-err{background:#fdf0ef;border:1px solid #c0392b;color:#922b21;padding:10px 12px;font-size:.9rem;margin:0 0 14px}
+.login-note{margin:16px 0 0;font-size:.87rem;color:#555;border-top:1px solid #ddd;padding-top:14px}
+.login-note b{color:#111}
+.login-back{text-align:center;margin-top:16px}
+.login-back a{color:#555;text-decoration:none;font-size:.92rem}
+.login-back a:hover{color:#111;text-decoration:underline}
+/* search */
+.adm-search{border:1px solid #bbb;padding:20px;margin-bottom:24px;background:#fff}
+.adm-search label{display:block;font-weight:800;color:#111;font-size:1.05rem;margin-bottom:12px}
+.adm-search-row{display:flex;gap:10px;flex-wrap:wrap}
+.adm-search-row .adm-input{flex:1 1 260px}
+.adm-input{width:100%;background:#fff;border:1px solid #999;color:#111;padding:12px 14px;font:inherit;font-size:1rem;min-height:48px;text-transform:uppercase;letter-spacing:.04em}
+.adm-input::placeholder{text-transform:none;letter-spacing:0;color:#888}
+.adm-hint{margin:12px 0 0;font-size:.86rem;color:#555}
+.adm-err{color:#922b21;font-size:.94rem;margin:12px 0 0}
+.adm-results{margin-top:14px;border-top:1px solid #ddd}
+.adm-result{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #ddd;color:#111;padding:11px 4px;font:inherit;font-size:.95rem;cursor:pointer;text-align:left}
+.adm-result:hover{background:#f4f4f4}
+/* dashboard stats : big clear numbers */
+.adm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:8px}
+.adm-stat{border:1px solid #bbb;border-top:5px solid #111;padding:16px 18px;background:#fff}
+.adm-stat .n{font-size:2.4rem;font-weight:800;color:#111;line-height:1}
+.adm-stat .l{font-size:.8rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#555;margin-top:7px}
+.adm-h3{font-family:"Work Sans",sans-serif;text-transform:none;letter-spacing:0;font-size:1.25rem;font-weight:800;color:#111;margin:30px 0 6px}
+.adm-h3-sub{color:#555;font-size:.92rem;margin:0 0 14px}
+/* college cards : the only colour in the panel — one accent per college */
+.adm-colleges{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.adm-college{display:block;width:100%;text-align:left;background:#fff;border:1px solid #bbb;border-top:6px solid var(--acc,#111);padding:16px 18px;cursor:pointer;color:#141414;font:inherit}
+.adm-college:hover{background:#fafafa}
+.ac-code{display:inline-block;background:var(--acc,#111);color:#fff;font-weight:800;font-size:.78rem;padding:3px 9px;letter-spacing:.06em;margin-bottom:10px}
+.ac-name{display:block;font-weight:700;color:#111;font-size:1.02rem;line-height:1.35}
+.ac-nums{display:flex;gap:26px;margin-top:12px}
+.ac-nums .an b{display:block;font-size:1.9rem;font-weight:800;color:#111;line-height:1}
+.ac-nums .an span{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#555}
+.ac-go{display:block;color:#111;font-weight:700;font-size:.88rem;margin-top:12px;text-decoration:underline;text-underline-offset:3px}
+/* games participation table */
+.adm-games{border:1px solid #bbb}
+.adm-game{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid #ddd;background:#fff}
+.adm-game:first-child{border-top:0}
+.adm-game:nth-child(even){background:#f7f7f7}
+.ag-name{font-weight:700;color:#111;flex:1 1 auto}
+.ag-type{color:#555;font-size:.85rem;flex:0 0 auto}
+.ag-nums{flex:0 0 auto;text-align:right;color:#333;font-size:.92rem}
+.ag-nums b{font-size:1.55rem;font-weight:800;color:#111;vertical-align:-3px;margin-right:3px}
+/* student tables */
+.adm-tablewrap{border:1px solid #bbb;overflow:hidden}
+.adm-table{width:100%;border-collapse:collapse;background:#fff}
+.adm-table th{text-align:left;font-size:.76rem;letter-spacing:.07em;text-transform:uppercase;color:#333;background:#eee;padding:11px 14px;border-bottom:1px solid #bbb}
+.adm-table td{padding:10px 14px;border-bottom:1px solid #ddd;color:#222;font-size:.94rem;vertical-align:middle}
+.adm-table tbody tr{cursor:pointer}
+.adm-table tbody tr:hover td{background:#f4f4f4}
+.mini-av{display:inline-flex;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #111;color:#111;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}
+.badge{display:inline-block;font-size:.73rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border:1.5px solid #111}
+.badge-ok{background:#111;color:#fff}
+.badge-pend{background:#fff;color:#111}
+.adm-dtable{width:100%;border-collapse:collapse}
+.adm-dtable td{padding:9px 8px 9px 0;border-bottom:1px solid #ddd;color:#161616;font-size:.97rem;vertical-align:top}
+.adm-dtable td:first-child{color:#555;width:180px;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding-top:11px}
+.adm-panel{border:1px solid #bbb;padding:20px;background:#fff}
+/* submitted documents */
+.doc-card{border:1px solid #bbb;padding:16px;background:#fff}
+.doc-card h4{margin:0 0 10px;color:#111;font-size:1rem;font-family:"Work Sans",sans-serif;text-transform:none;letter-spacing:0}
+.doc-prev{border:1px solid #ccc;background:#fafafa;min-height:158px;display:flex;align-items:center;justify-content:center;padding:14px;margin-bottom:12px;overflow:hidden}
+.doc-art{font-size:10px;color:#222}
+.doc-art.lg{font-size:14.5px}
+.mini-photo{width:9em;height:11em;border:2px solid #111;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em}
+.mini-photo .face{width:4.6em;height:4.6em;border-radius:50%;background:#fff;border:2px solid #111;color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.5em}
+.mini-photo .cap{font-size:1.05em;color:#555;text-align:center;padding:0 .6em}
+.mini-id{width:22em;border:1.5px solid #111;background:#fff;text-align:left}
+.mini-id .mi-head{background:#111;color:#fff;font-weight:800;font-size:1.15em;letter-spacing:.05em;padding:.7em 1em;text-transform:uppercase}
+.mini-id .mi-body{display:flex;gap:1em;padding:1em}
+.mini-id .mi-ph{flex:0 0 auto;width:5.4em;height:6.6em;border:1.5px solid #111;display:flex;align-items:center;justify-content:center;font-weight:800;color:#111;background:#fff;font-size:1.3em}
+.mini-id .mi-lines{font-size:1.12em;line-height:1.55;color:#333}
+.mini-id .mi-lines b{color:#111}
+.mini-slip{width:21em;background:#fff;color:#222;border:1.5px solid #111;padding:1.2em 1.4em;text-align:left}
+.mini-slip .ms-head{font-weight:800;letter-spacing:.05em;font-size:1.25em;color:#111;border-bottom:2px solid #111;padding-bottom:.4em;margin-bottom:.7em;text-transform:uppercase}
+.mini-slip .ms-row{display:flex;justify-content:space-between;gap:1em;font-size:1.12em;padding:.28em 0;border-bottom:1px dashed #aaa}
+.mini-slip .ms-row b{color:#111}
+.mini-slip .ms-stamp{display:inline-block;margin-top:.8em;border:2px solid #111;color:#111;font-weight:800;letter-spacing:.08em;font-size:1.05em;padding:.25em .8em;transform:rotate(-4deg);text-transform:uppercase}
+/* ID card page tools (the card itself keeps the homepage sample design) */
+.adm-cardrow{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start}
+.adm-cardtools{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.adm-cardtools .adm-btn{width:100%}
+.adm-note{font-size:.9rem;color:#555;margin:0}
+.cam-panel{border:1px solid #bbb;padding:14px;background:#fff}
+.cam-panel video{width:100%;background:#000;aspect-ratio:4/3;object-fit:cover;display:block}
+.cam-msg{color:#922b21;font-size:.92rem;margin:10px 0 0}
+.cam-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.id-photo{position:relative;overflow:hidden}
+.id-photo img.live-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* full list sheet */
+.plist-sheet{background:#fff;color:#14181f;border:1px solid #bbb;padding:20px;overflow-x:auto}
+.plist{width:100%;border-collapse:collapse;font-size:.88rem}
+.plist th{background:#111;color:#fff;text-align:left;padding:8px 10px;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase}
+.plist td{padding:7px 10px;border-bottom:1px solid #ccc;vertical-align:middle;color:#161616}
+.plist .mini-av{border-color:#111}
+@media(max-width:900px){.adm-stats{grid-template-columns:1fr 1fr}.adm-colleges{grid-template-columns:1fr 1fr}.adm-cardrow{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .adm-colleges{grid-template-columns:1fr}
+  .adm-table .col-roll{display:none}
+  .plist-sheet .plist th:nth-child(7),.plist-sheet .plist td:nth-child(7),.plist-sheet .plist th:nth-child(8),.plist-sheet .plist td:nth-child(8){display:none}
+  .adm-dtable td:first-child{width:118px}
+  .ag-type{display:none}
+}
+
+/* ---------- print sheets (single ID card printout + full list PDF) ---------- */
+#printRoot{display:none}
+.psheet{color:#14181f;font-family:"Work Sans",system-ui,sans-serif}
+.psheet-title{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:1.3rem;margin:0 0 4px;color:#0a1730}
+.psheet-sub{margin:0 0 16px;color:#444;font-size:.9rem}
+.psheet .idcard{margin:0 auto 20px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.psheet h3{font-family:"Oswald",sans-serif;text-transform:uppercase;font-size:1.05rem;margin:18px 0 8px;color:#0a1730}
+.ptable{width:100%;border-collapse:collapse;font-size:.92rem}
+.ptable td{border:1px solid #c6cdd8;padding:7px 10px}
+.ptable td:first-child{background:#eef1f6;font-weight:700;width:180px}
+.pdisc{margin-top:20px;border-top:2px solid #0a1730;padding-top:10px}
+.pdisc p{margin:0 0 6px;font-size:.8rem;color:#333}
+.psheet .plist{font-size:.78rem}
+.psheet .plist th{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@media print{
+  @page{margin:11mm}
+  body.printing>*:not(#printRoot){display:none!important}
+  body.printing #printRoot{display:block!important}
+}
+
 /* ---------- reveal (respects reduced motion) ---------- */
 @media (prefers-reduced-motion: no-preference){
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
@@ -463,6 +615,17 @@ footer a:hover{color:var(--gold)}
       </div>
     </div>
   </div></section>
+</div>
+
+<!-- ADMIN PANEL VIEW (shown only at the #/admin route — no public link to it) -->
+<div id="adminView" hidden></div>
+
+<!-- document viewer modal : opens a submitted document large for verification -->
+<div class="modal-back" id="docModal" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head"><h3 id="docModalTitle">Document</h3><button type="button" data-close aria-label="Close">✕</button></div>
+    <div class="modal-body" id="docModalBody" style="display:flex;justify-content:center;padding-top:26px;padding-bottom:26px"></div>
+  </div>
 </div>
 
 <div id="homeContent">
@@ -978,7 +1141,7 @@ footer a:hover{color:var(--gold)}
      button opens that game's OWN full page (no detail modal) ---------- */
   var gamePageView=document.getElementById("gamePageView"),
       homeContent=document.getElementById("homeContent");
-  var collegeOpts='<option value="">Select your college</option><option>Government Engineering College, Bhojpur</option><option>Government Engineering College, Buxar</option><option>Bakhtiyarpur College of Engineering</option><option>Government Engineering College, Kaimur</option><option>Shershah Engineering College, Sasaram</option><option>Nalanda College of Engineering, Chandi</option>';
+  var collegeOpts='<option value="">Select your college</option><option>Government Engineering College, Buxar</option><option>Bakhtiyarpur College of Engineering</option><option>Government Engineering College, Kaimur</option><option>Shershah Engineering College, Sasaram</option><option>Nalanda College of Engineering, Chandi</option>';
   function field(label,type,ph,full){
     if(type==="file"){
       return '<div class="f-field'+(full?' full':'')+'"><label>'+label+' *</label><input type="file" accept="image/*" required></div>';
@@ -1106,7 +1269,7 @@ footer a:hover{color:var(--gold)}
         if(!gamePageView.hidden){gamePageView.hidden=true;gamePageView.innerHTML="";}
         homeContent.hidden=false;
         document.title="Umang 2026–27 — Inter-College Sports Fest, GEC Bhojpur · Design 3";
-        var dTarget=document.querySelector(location.hash);
+        var dTarget=location.hash.charAt(1)==="/"?null:document.querySelector(location.hash);
         if(dTarget)setTimeout(function(){dTarget.scrollIntoView({behavior:reduced?"auto":"smooth"});},30);
       }
       return;
@@ -1114,7 +1277,7 @@ footer a:hover{color:var(--gold)}
     if(location.hash.indexOf("#/game/")!==0 && !gamePageView.hidden){
       gamePageView.hidden=true; gamePageView.innerHTML=""; homeContent.hidden=false;
       document.title="Umang 2026–27 — Inter-College Sports Fest, GEC Bhojpur · Design 3";
-      var target=location.hash?document.querySelector(location.hash):null;
+      var target=(location.hash&&location.hash.charAt(1)!=="/")?document.querySelector(location.hash):null;
       if(target)setTimeout(function(){target.scrollIntoView({behavior:reduced?"auto":"smooth"});},30);
     }
   });
@@ -1183,6 +1346,405 @@ footer a:hover{color:var(--gold)}
   } else {
     document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
   }
+})();
+</script>
+
+<!-- print root : filled only at print time (single ID card page / full list) -->
+<div id="printRoot" aria-hidden="true"></div>
+
+<script>
+/* ================= ADMIN PANEL (#/admin) =================
+   Simple black & white working tool for the verification desk.
+   GEC Bhojpur is the HOST college — it does not register, so only the
+   5 participating colleges appear here (no Bhojpur card, no BHP IDs).
+   Student records below are SAMPLE data for the design demo; the real
+   build will load them from the database. */
+(function(){
+  "use strict";
+  var adminView=document.getElementById("adminView");
+  if(!adminView)return;
+  var homeContent=document.getElementById("homeContent"),
+      gamePageView=document.getElementById("gamePageView"),
+      devPageView=document.getElementById("devPageView"),
+      printRoot=document.getElementById("printRoot"),
+      docModal=document.getElementById("docModal"),
+      docModalBody=document.getElementById("docModalBody"),
+      docModalTitle=document.getElementById("docModalTitle");
+  var DEFAULT_TITLE="Umang 2026–27 — Inter-College Sports Fest, GEC Bhojpur · Design 3";
+
+  /* acc = the one accent colour used for that college's card */
+  var COLLEGES=[
+    {code:"BUX",name:"Government Engineering College, Buxar",short:"GEC Buxar",acc:"#2563eb"},
+    {code:"BKT",name:"Bakhtiyarpur College of Engineering",short:"Bakhtiyarpur College of Engineering",acc:"#d97706"},
+    {code:"KMR",name:"Government Engineering College, Kaimur",short:"GEC Kaimur",acc:"#15803d"},
+    {code:"SSR",name:"Shershah Engineering College, Sasaram",short:"Shershah Engineering College, Sasaram",acc:"#be185d"},
+    {code:"CHN",name:"Nalanda College of Engineering, Chandi",short:"Nalanda College of Engineering, Chandi",acc:"#0e7490"}
+  ];
+  var TEAM_GAMES={"Cricket":true,"Kabaddi":true,"Badminton":true,"Volleyball":true,"Carrom":true};
+  var GAME_ORDER=["Cricket","Kabaddi","Badminton","Volleyball","Athletics","Carrom","Chess","Table Tennis","Culture & Arts"];
+  /* ci = index into COLLEGES. Every Enrollment ID is unique. */
+  var STUDENTS=[
+    {id:"BUX-10241",name:"Aditya Singh",ci:0,game:"Cricket",roll:"23CS19",reg:"23105119019",email:"aditya.singh19@gmail.com",phone:"9812010241",team:"GEC Buxar Cricket Team",captain:true},
+    {id:"BUX-10258",name:"Priya Verma",ci:0,game:"Table Tennis",roll:"24CE27",reg:"24105127027",email:"priya.verma27@gmail.com",phone:"9304810258"},
+    {id:"BUX-10273",name:"Kunal Yadav",ci:0,game:"Athletics",detail:"Javelin Throw",roll:"23EE15",reg:"23105115015",email:"kunal.yadav15@gmail.com",phone:"8873102731"},
+    {id:"BKT-30715",name:"Manish Kumar",ci:1,game:"Cricket",roll:"23CS42",reg:"23105142042",email:"manish.kumar42@gmail.com",phone:"9708030715",team:"Bakhtiyarpur College of Engineering Cricket Team"},
+    {id:"BKT-30728",name:"Anjali Gupta",ci:1,game:"Badminton",roll:"24EC09",reg:"24105109009",email:"anjali.gupta09@gmail.com",phone:"9934630728",team:"Bakhtiyarpur College of Engineering Badminton Team"},
+    {id:"BKT-30736",name:"Suraj Prakash",ci:1,game:"Carrom",roll:"23ME31",reg:"23105131031",email:"suraj.prakash31@gmail.com",phone:"8210030736",team:"Bakhtiyarpur College of Engineering Carrom Team"},
+    {id:"KMR-20814",name:"Deepak Kumar",ci:2,game:"Kabaddi",roll:"23CE22",reg:"23105122022",email:"deepak.kumar22@gmail.com",phone:"9546020814",team:"GEC Kaimur Kabaddi Team"},
+    {id:"KMR-20827",name:"Ritu Singh",ci:2,game:"Culture & Arts",detail:"Singing",roll:"24CS18",reg:"24105118018",email:"ritu.singh18@gmail.com",phone:"9162020827"},
+    {id:"KMR-20833",name:"Aarav Kumar",ci:2,game:"Cricket",roll:"23CS11",reg:"23105111011",email:"aarav.kumar11@gmail.com",phone:"9876504833",team:"GEC Kaimur Cricket Team"},
+    {id:"SSR-40936",name:"Vikash Kumar",ci:3,game:"Volleyball",roll:"23EE29",reg:"23105129029",email:"vikash.kumar29@gmail.com",phone:"9852040936",team:"Shershah Engineering College, Sasaram Volleyball Team"},
+    {id:"SSR-40945",name:"Pooja Kumari",ci:3,game:"Athletics",detail:"Shot Put",roll:"22ME12",reg:"22105112012",email:"pooja.kumari12@gmail.com",phone:"9123140945"},
+    {id:"SSR-40952",name:"Sneha Kumari",ci:3,game:"Chess",roll:"22EC34",reg:"22105134034",email:"sneha.kumari34@gmail.com",phone:"9123040952"},
+    {id:"CHN-50127",name:"Rahul Kumar",ci:4,game:"Chess",roll:"23CS47",reg:"23105147047",email:"rahul.kumar47@gmail.com",phone:"9939050127"},
+    {id:"CHN-50139",name:"Neha Kumari",ci:4,game:"Badminton",roll:"24EC21",reg:"24105121021",email:"neha.kumari21@gmail.com",phone:"8809050139",team:"Nalanda College of Engineering, Chandi Badminton Team"},
+    {id:"CHN-50146",name:"Rohit Raj",ci:4,game:"Kabaddi",roll:"23ME08",reg:"23105108008",email:"rohit.raj08@gmail.com",phone:"9955010146",team:"Nalanda College of Engineering, Chandi Kabaddi Team"}
+  ];
+
+  var loggedIn=false, livePhotos={}, camStream=null,
+      currentStudent=null, currentCollege=-1;
+
+  function initials(name){var p=name.split(" ");return (p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase();}
+  function byId(id){for(var i=0;i<STUDENTS.length;i++)if(STUDENTS[i].id===id)return STUDENTS[i];return null;}
+  function collegeStudents(ci){return STUDENTS.filter(function(s){return s.ci===ci;});}
+  function teamCount(list){var seen={},n=0;list.forEach(function(s){if(s.team&&!seen[s.team]){seen[s.team]=1;n++;}});return n;}
+  function statusBadge(s){return s.verified?'<span class="badge badge-ok">Verified</span>':'<span class="badge badge-pend">Pending</span>';}
+  function stopCam(){if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}}
+  function scrollTop(){window.scrollTo(0,0);}
+
+  /* ---------------- login ---------------- */
+  function renderLogin(){
+    stopCam();
+    adminView.innerHTML=
+    '<div class="wrap"><div class="login-wrap">'+
+    '<form class="login-card" id="loginForm">'+
+    '<h2>Admin Panel</h2>'+
+    '<p class="login-sub">Umang 2026–27 · Verification Desk, GEC Bhojpur</p>'+
+    '<div class="f-field"><label>Username</label><input type="text" id="loginUser" autocomplete="username" placeholder="Admin username"></div>'+
+    '<div class="f-field"><label>Password</label><input type="password" id="loginPass" autocomplete="current-password" placeholder="Password"></div>'+
+    '<div class="f-field"><label>Google Authenticator Code (TOTP)</label><input type="text" id="loginTotp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>'+
+    '<p class="login-err" id="loginErr" hidden>Please fill all three fields — username, password and the 6-digit Authenticator code.</p>'+
+    '<button type="submit" class="adm-btn" style="width:100%">Login</button>'+
+    '<p class="login-note"><b>Authorised access only.</b> This panel is protected with a password and a Google Authenticator (TOTP) code. Unauthorised access is prohibited.</p>'+
+    '</form>'+
+    '<p class="login-back"><a href="#top">&larr; Back to Website</a></p>'+
+    '</div></div>';
+    document.getElementById("loginForm").addEventListener("submit",function(e){
+      e.preventDefault();
+      var u=document.getElementById("loginUser").value.trim(),
+          p=document.getElementById("loginPass").value,
+          t=document.getElementById("loginTotp").value.trim();
+      if(u&&p&&/^\d{6}$/.test(t)){loggedIn=true;renderDashboard();scrollTop();}
+      else{document.getElementById("loginErr").hidden=false;}
+    });
+    var uEl=document.getElementById("loginUser"); if(uEl)uEl.focus();
+  }
+
+  /* ---------------- dashboard ---------------- */
+  function searchRowHTML(s){
+    return '<button type="button" class="adm-result" data-goto="'+s.id+'"><span><b>'+s.id+'</b> — '+s.name+'</span><span>'+COLLEGES[s.ci].short+' · '+s.game+'</span></button>';
+  }
+  function wireSearch(formId,inputId,outId,scopeCi){
+    var form=document.getElementById(formId);
+    if(!form)return;
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var out=document.getElementById(outId),
+          q=document.getElementById(inputId).value.trim().toUpperCase();
+      if(!q){out.innerHTML="";return;}
+      var pool=(typeof scopeCi==="number"&&scopeCi>-1)?collegeStudents(scopeCi):STUDENTS;
+      var exact=null;
+      pool.forEach(function(s){if(s.id===q)exact=s;});
+      if(exact){renderStudent(exact.id);return;}
+      var hits=pool.filter(function(s){return s.id.indexOf(q)>-1||s.name.toUpperCase().indexOf(q)>-1;});
+      if(hits.length===1){renderStudent(hits[0].id);return;}
+      if(hits.length>1){
+        out.innerHTML='<div class="adm-results">'+hits.map(searchRowHTML).join("")+'</div>';
+        out.querySelectorAll("[data-goto]").forEach(function(b){
+          b.addEventListener("click",function(){renderStudent(b.getAttribute("data-goto"));});
+        });
+      } else {
+        out.innerHTML='<p class="adm-err">No student found with Enrollment ID &ldquo;'+q+'&rdquo;. Please check the ID and try again.</p>';
+      }
+    });
+  }
+  function renderDashboard(){
+    stopCam(); currentCollege=-1; currentStudent=null;
+    var total=STUDENTS.length,
+        teams=teamCount(STUDENTS),
+        verified=STUDENTS.filter(function(s){return s.verified;}).length;
+    var collegeCards=COLLEGES.map(function(c,ci){
+      var list=collegeStudents(ci);
+      return '<button type="button" class="adm-college" style="--acc:'+c.acc+'" data-college="'+ci+'">'+
+        '<span class="ac-code">'+c.code+'</span>'+
+        '<span class="ac-name">'+c.name+'</span>'+
+        '<span class="ac-nums"><span class="an"><b>'+list.length+'</b><span>Students</span></span><span class="an"><b>'+teamCount(list)+'</b><span>Teams</span></span></span>'+
+        '<span class="ac-go">View students &rarr;</span></button>';
+    }).join("");
+    var gameRows=GAME_ORDER.map(function(g){
+      var list=STUDENTS.filter(function(s){return s.game===g;});
+      var isTeam=!!TEAM_GAMES[g], tc=teamCount(list);
+      return '<div class="adm-game"><span class="ag-name">'+g+'</span><span class="ag-type">'+(isTeam?"Team Game":"Individual / Entry")+'</span>'+
+        '<span class="ag-nums">'+(isTeam?'<b>'+tc+'</b> '+(tc===1?"Team":"Teams")+' &middot; ':'')+'<b>'+list.length+'</b> '+(list.length===1?"Participant":"Participants")+'</span></div>';
+    }).join("");
+    adminView.innerHTML=
+    '<div class="wrap">'+
+    '<div class="adm-top"><div><h2 class="adm-title">Admin Dashboard</h2><p class="adm-sub">Umang 2026–27 · Verification Desk <span class="adm-tag">Sample Data</span></p></div>'+
+    '<div class="adm-actions"><button type="button" class="adm-btn" id="fullListBtn">Download Full List (PDF)</button><button type="button" class="adm-btn line" id="logoutBtn">Logout</button></div></div>'+
+    '<div class="adm-search"><form id="dashSearch"><label for="dashSearchInput">Search Student by Enrollment ID</label>'+
+    '<div class="adm-search-row"><input class="adm-input" id="dashSearchInput" placeholder="e.g. BUX-10241" autocomplete="off"><button type="submit" class="adm-btn">Search</button></div>'+
+    '<p class="adm-hint">Every Enrollment ID is unique — a 3-letter college code plus a number: BUX = Buxar, BKT = Bakhtiyarpur, KMR = Kaimur, SSR = Sasaram, CHN = Chandi.</p>'+
+    '<div id="dashSearchOut"></div></form></div>'+
+    '<div class="adm-stats">'+
+    '<div class="adm-stat"><div class="n">'+total+'</div><div class="l">Registered Students</div></div>'+
+    '<div class="adm-stat"><div class="n">'+COLLEGES.length+'</div><div class="l">Participating Colleges</div></div>'+
+    '<div class="adm-stat"><div class="n">'+teams+'</div><div class="l">Teams Registered</div></div>'+
+    '<div class="adm-stat"><div class="n">'+verified+'</div><div class="l">Students Verified</div></div>'+
+    '</div>'+
+    '<h3 class="adm-h3">Colleges</h3><p class="adm-h3-sub">Click a college to open its student list and search by Enrollment ID.</p>'+
+    '<div class="adm-colleges">'+collegeCards+'</div>'+
+    '<h3 class="adm-h3">Participation by Game</h3><p class="adm-h3-sub">How many teams and participants have registered in each of the 9 games.</p>'+
+    '<div class="adm-games">'+gameRows+'</div>'+
+    '</div>';
+    document.getElementById("logoutBtn").addEventListener("click",function(){loggedIn=false;renderLogin();scrollTop();});
+    document.getElementById("fullListBtn").addEventListener("click",function(){renderFullList();scrollTop();});
+    adminView.querySelectorAll("[data-college]").forEach(function(b){
+      b.addEventListener("click",function(){renderCollege(+b.getAttribute("data-college"));scrollTop();});
+    });
+    wireSearch("dashSearch","dashSearchInput","dashSearchOut",-1);
+  }
+
+  /* ---------------- college student list ---------------- */
+  function studentRowHTML(s){
+    return '<tr data-student="'+s.id+'"><td><span class="mini-av">'+initials(s.name)+'</span></td><td><b>'+s.id+'</b></td><td>'+s.name+'</td><td>'+s.game+(s.detail?" — "+s.detail:"")+'</td><td class="col-roll">'+s.roll+'</td><td>'+statusBadge(s)+'</td></tr>';
+  }
+  function renderCollege(ci){
+    stopCam(); currentCollege=ci; currentStudent=null;
+    var c=COLLEGES[ci], list=collegeStudents(ci);
+    adminView.innerHTML=
+    '<div class="wrap">'+
+    '<button type="button" class="adm-back" id="colBack">&larr; Back to Dashboard</button>'+
+    '<div class="adm-top"><div><h2 class="adm-title">'+c.name+'</h2><p class="adm-sub">College code <b>'+c.code+'</b> · '+list.length+' students · '+teamCount(list)+' teams</p></div></div>'+
+    '<div class="adm-search"><form id="colSearch"><label for="colSearchInput">Search by Enrollment ID</label>'+
+    '<div class="adm-search-row"><input class="adm-input" id="colSearchInput" placeholder="e.g. '+c.code+'-_____" autocomplete="off"><button type="submit" class="adm-btn">Search</button></div>'+
+    '<div id="colSearchOut"></div></form></div>'+
+    '<div class="adm-tablewrap"><table class="adm-table"><thead><tr><th>Photo</th><th>Enrollment ID</th><th>Name</th><th>Game</th><th class="col-roll">Roll No.</th><th>Status</th></tr></thead><tbody>'+
+    (list.length?list.map(studentRowHTML).join(""):'<tr><td colspan="6">No students registered from this college yet.</td></tr>')+
+    '</tbody></table></div>'+
+    '<p class="adm-hint" style="margin-top:12px">Click any student row to open the full details and submitted documents.</p>'+
+    '</div>';
+    document.getElementById("colBack").addEventListener("click",function(){renderDashboard();scrollTop();});
+    adminView.querySelectorAll("[data-student]").forEach(function(r){
+      r.addEventListener("click",function(){renderStudent(r.getAttribute("data-student"));scrollTop();});
+    });
+    wireSearch("colSearch","colSearchInput","colSearchOut",ci);
+  }
+
+  /* ---------------- student detail + documents ---------------- */
+  function docArt(type,s,lg){
+    var cls='doc-art'+(lg?" lg":""), c=COLLEGES[s.ci];
+    if(type==="photo"){
+      return '<div class="'+cls+'"><div class="mini-photo"><span class="face">'+initials(s.name)+'</span><span class="cap">'+s.name+'</span></div></div>';
+    }
+    if(type==="idcard"){
+      return '<div class="'+cls+'"><div class="mini-id"><div class="mi-head">'+c.short+'</div><div class="mi-body"><span class="mi-ph">'+initials(s.name)+'</span><span class="mi-lines"><b>'+s.name+'</b><br>Roll No. '+s.roll+'<br>Reg. No. '+s.reg+'<br>Student ID Card</span></div></div></div>';
+    }
+    return '<div class="'+cls+'"><div class="mini-slip"><div class="ms-head">Registration Slip</div>'+
+      '<div class="ms-row"><span>Name</span><b>'+s.name+'</b></div>'+
+      '<div class="ms-row"><span>Enrollment ID</span><b>'+s.id+'</b></div>'+
+      '<div class="ms-row"><span>Game</span><b>'+s.game+'</b></div>'+
+      '<div class="ms-row"><span>College</span><b>'+c.short+'</b></div>'+
+      '<span class="ms-stamp">Registered</span></div></div>';
+  }
+  function docCard(type,title,s){
+    return '<div class="doc-card"><h4>'+title+'</h4><div class="doc-prev">'+docArt(type,s,false)+'</div>'+
+      '<button type="button" class="adm-btn line" style="width:100%" data-doc="'+type+'" data-doctitle="'+title+'">View Large</button></div>';
+  }
+  function renderStudent(id){
+    stopCam();
+    var s=byId(id); if(!s){renderDashboard();return;}
+    currentStudent=s;
+    var c=COLLEGES[s.ci];
+    var rows=[
+      ["Full Name",s.name],
+      ["Enrollment ID",s.id],
+      ["College",c.name],
+      ["Game / Event",s.game+(s.detail?" — "+s.detail:"")],
+      ["Roll Number",s.roll],
+      ["Registration Number",s.reg],
+      ["Email ID",s.email],
+      ["Phone Number",s.phone]
+    ];
+    if(s.team)rows.push(["Team",s.team+(s.captain?" (Team Captain)":"")]);
+    rows.push(["Verification Status",s.verified?"Verified":"Pending"]);
+    adminView.innerHTML=
+    '<div class="wrap">'+
+    '<button type="button" class="adm-back" id="stuBack">&larr; Back</button>'+
+    '<div class="adm-top"><div><h2 class="adm-title">'+s.name+'</h2><p class="adm-sub">Enrollment ID <b>'+s.id+'</b> · '+c.name+'</p></div><div>'+statusBadge(s)+'</div></div>'+
+    '<div class="adm-panel"><table class="adm-dtable">'+
+    rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join("")+
+    '</table></div>'+
+    '<h3 class="adm-h3">Submitted Documents</h3><p class="adm-h3-sub">Open each document large and verify it against the student standing at the desk. <span class="adm-tag">Sample Documents</span></p>'+
+    '<div class="gp-grid3">'+
+    docCard("photo","Passport-Size Photo",s)+
+    docCard("idcard","College ID Card Photo",s)+
+    docCard("slip","Registration Slip",s)+
+    '</div>'+
+    '<div style="margin-top:24px"><button type="button" class="adm-btn" id="proceedBtn">Proceed to ID Card &rarr;</button></div>'+
+    '</div>';
+    document.getElementById("stuBack").addEventListener("click",function(){
+      if(currentCollege>-1){renderCollege(currentCollege);}else{renderDashboard();}
+      scrollTop();
+    });
+    document.getElementById("proceedBtn").addEventListener("click",function(){renderCard();scrollTop();});
+    adminView.querySelectorAll("[data-doc]").forEach(function(b){
+      b.addEventListener("click",function(){
+        docModalTitle.textContent=b.getAttribute("data-doctitle")+" — "+s.name;
+        docModalBody.innerHTML=docArt(b.getAttribute("data-doc"),s,true);
+        docModal.classList.add("open");
+      });
+    });
+  }
+
+  /* ---------------- ID card + live capture + print ---------------- */
+  function idCardHTML(s){
+    var c=COLLEGES[s.ci], live=livePhotos[s.id];
+    return '<div class="idcard"><div class="idcard-head"><span class="idcard-title"><span class="t">Umang 2026–27 <span>ID Card</span></span><span class="org">Organised by GEC Bhojpur</span></span><span class="y">2026–27</span></div>'+
+    '<div class="idcard-body"><table>'+
+    '<tr><td>Name</td><td><b>'+s.name+'</b></td></tr>'+
+    '<tr><td>College</td><td>'+c.short+'</td></tr>'+
+    '<tr><td>Roll No.</td><td>'+s.roll+'</td></tr>'+
+    '<tr><td>Game</td><td>'+s.game+(s.detail?" ("+s.detail+")":"")+'</td></tr>'+
+    '<tr><td>Enrollment ID</td><td><b>'+s.id+'</b></td></tr></table>'+
+    '<div class="id-photos"><div class="id-photo"><span class="face">'+initials(s.name)+'</span><span>Passport Photo<br>(uploaded)</span></div>'+
+    '<div class="id-photo live">'+(live?'<img class="live-img" src="'+live+'" alt="Live photo of '+s.name+'">':'<span class="face">L</span><span>Live Photo<br>(not captured yet)</span>')+'</div></div></div>'+
+    '<div class="idcard-foot"><span>GEC Bhojpur · Inter-College Sports Fest</span><span>'+(s.verified?"Verified":"Verification Desk")+'</span></div></div>';
+  }
+  function renderCard(){
+    stopCam();
+    var s=currentStudent; if(!s){renderDashboard();return;}
+    var hasLive=!!livePhotos[s.id];
+    adminView.innerHTML=
+    '<div class="wrap">'+
+    '<button type="button" class="adm-back" id="cardBack">&larr; Back to Student Details</button>'+
+    '<div class="adm-top"><div><h2 class="adm-title">Umang ID Card — '+s.name+'</h2><p class="adm-sub">Enrollment ID <b>'+s.id+'</b> · Capture the live photo, then print the card with the full details.</p></div><div>'+statusBadge(s)+'</div></div>'+
+    '<div class="adm-cardrow"><div id="cardSlot">'+idCardHTML(s)+'</div>'+
+    '<div class="adm-cardtools">'+
+    '<button type="button" class="adm-btn" id="camBtn">'+(hasLive?"Retake Live Photo":"Capture Live Photo")+'</button>'+
+    '<div class="cam-panel" id="camPanel" hidden><video id="camVideo" autoplay playsinline muted></video><p class="cam-msg" id="camMsg" hidden></p><div class="cam-btns"><button type="button" class="adm-btn" id="camCapture">Capture Photo</button><button type="button" class="adm-btn line" id="camCancel">Cancel</button></div></div>'+
+    '<button type="button" class="adm-btn line" id="printBtn">Print ID Card</button>'+
+    '<p class="adm-note" id="cardNote">'+(s.verified?"This student is already verified. Printing again will give a duplicate copy.":"The printout has the ID card (both photos), the student\u2019s full details and the disclaimer lines. After printing, this student is marked Verified.")+'</p>'+
+    '</div></div></div>';
+    document.getElementById("cardBack").addEventListener("click",function(){stopCam();renderStudent(s.id);scrollTop();});
+    document.getElementById("printBtn").addEventListener("click",printStudentCard);
+    var panel=document.getElementById("camPanel"),
+        video=document.getElementById("camVideo"),
+        msg=document.getElementById("camMsg");
+    function camError(){
+      msg.textContent="Camera is not available on this device, or camera permission was denied. Please allow camera access in the browser and try again.";
+      msg.hidden=false; video.style.display="none";
+    }
+    document.getElementById("camBtn").addEventListener("click",function(){
+      panel.hidden=false; msg.hidden=true; video.style.display="";
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camError();return;}
+      navigator.mediaDevices.getUserMedia({video:true,audio:false}).then(function(stream){
+        camStream=stream; video.srcObject=stream;
+      },function(){camError();});
+    });
+    document.getElementById("camCancel").addEventListener("click",function(){stopCam();panel.hidden=true;});
+    document.getElementById("camCapture").addEventListener("click",function(){
+      if(!camStream||!video.videoWidth){camError();return;}
+      var cv=document.createElement("canvas");
+      cv.width=video.videoWidth; cv.height=video.videoHeight;
+      cv.getContext("2d").drawImage(video,0,0);
+      livePhotos[s.id]=cv.toDataURL("image/jpeg",0.85);
+      stopCam();
+      renderCard(); scrollTop();
+    });
+  }
+  function doPrint(){
+    document.body.classList.add("printing");
+    window.print();
+    setTimeout(function(){document.body.classList.remove("printing");},600);
+  }
+  window.addEventListener("afterprint",function(){document.body.classList.remove("printing");});
+  function printStudentCard(){
+    var s=currentStudent; if(!s)return;
+    s.verified=true;
+    var c=COLLEGES[s.ci];
+    var rows=[
+      ["Full Name",s.name],["Enrollment ID",s.id],["College",c.name],
+      ["Game / Event",s.game+(s.detail?" — "+s.detail:"")],
+      ["Roll Number",s.roll],["Registration Number",s.reg],
+      ["Email ID",s.email],["Phone Number",s.phone],
+      ["Verification Status","Verified at the desk"]
+    ];
+    printRoot.innerHTML='<div class="psheet"><h2 class="psheet-title">Umang 2026–27 — Student ID Card &amp; Details</h2>'+
+      '<p class="psheet-sub">Inter-College Sports Fest · GEC Bhojpur · Verification Desk Printout</p>'+
+      idCardHTML(s)+
+      '<h3>Student Details</h3><table class="ptable">'+
+      rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join("")+
+      '</table>'+
+      '<div class="pdisc">'+
+      '<p>Disclaimer: This ID card is issued for Umang 2026–27 only and is valid on the fest days — 14, 15 and 16 December 2026. (Sample text — final wording to be decided)</p>'+
+      '<p>Disclaimer: This card is not a government identity document. The holder\u2019s identity was verified at the GEC Bhojpur desk against the original college ID card and registration slip. (Sample text — final wording to be decided)</p>'+
+      '<p>Disclaimer: If found, please return this card to the Umang help desk at GEC Bhojpur. (Sample text — final wording to be decided)</p>'+
+      '</div></div>';
+    doPrint();
+    var slot=document.getElementById("cardSlot"); if(slot)slot.innerHTML=idCardHTML(s);
+    var note=document.getElementById("cardNote"); if(note)note.textContent="Printed. This student is now marked Verified in the list.";
+  }
+
+  /* ---------------- full list (PDF) ---------------- */
+  function listTableHTML(){
+    var rows=STUDENTS.map(function(s){
+      return '<tr><td><span class="mini-av">'+initials(s.name)+'</span></td><td><b>'+s.id+'</b></td><td>'+s.name+'</td><td>'+COLLEGES[s.ci].short+'</td><td>'+s.game+(s.detail?" — "+s.detail:"")+'</td><td>'+s.roll+'</td><td>'+s.phone+'</td><td>'+s.email+'</td><td>'+(s.verified?"Verified":"Pending")+'</td></tr>';
+    }).join("");
+    return '<table class="plist"><thead><tr><th>Photo</th><th>Enrollment ID</th><th>Name</th><th>College</th><th>Game</th><th>Roll No.</th><th>Phone</th><th>Email ID</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+  function renderFullList(){
+    stopCam();
+    adminView.innerHTML=
+    '<div class="wrap">'+
+    '<button type="button" class="adm-back" id="flBack">&larr; Back to Dashboard</button>'+
+    '<div class="adm-top"><div><h2 class="adm-title">Full Registration List</h2><p class="adm-sub">All '+STUDENTS.length+' registered students <span class="adm-tag">Sample Data</span> — print this sheet or save it as one PDF.</p></div>'+
+    '<div class="adm-actions"><button type="button" class="adm-btn" id="flPrint">Print / Save as PDF</button></div></div>'+
+    '<div class="plist-sheet">'+listTableHTML()+'</div>'+
+    '</div>';
+    document.getElementById("flBack").addEventListener("click",function(){renderDashboard();scrollTop();});
+    document.getElementById("flPrint").addEventListener("click",function(){
+      printRoot.innerHTML='<div class="psheet"><h2 class="psheet-title">Umang 2026–27 — Full Registration List</h2>'+
+        '<p class="psheet-sub">Inter-College Sports Fest · GEC Bhojpur · '+STUDENTS.length+' registered students (sample data)</p>'+
+        listTableHTML()+'</div>';
+      doPrint();
+    });
+  }
+
+  /* ---------------- routing : the panel exists only at #/admin ---------------- */
+  function openAdmin(){
+    if(!adminView.hidden)return;
+    gamePageView.hidden=true; devPageView.hidden=true; homeContent.hidden=true;
+    adminView.hidden=false;
+    document.body.classList.add("admin-mode");
+    document.title="Admin Panel — Umang 2026–27";
+    if(loggedIn)renderDashboard();else renderLogin();
+    scrollTop();
+  }
+  function closeAdmin(){
+    if(adminView.hidden)return;
+    stopCam();
+    adminView.hidden=true; adminView.innerHTML="";
+    document.body.classList.remove("admin-mode");
+    homeContent.hidden=false;
+    document.title=DEFAULT_TITLE;
+  }
+  function syncRoute(){
+    if(location.hash==="#/admin")openAdmin();
+    else if(!adminView.hidden)closeAdmin();
+  }
+  window.addEventListener("hashchange",syncRoute);
+  window.addEventListener("popstate",syncRoute);
+  syncRoute();
 })();
 </script>
 </body>
