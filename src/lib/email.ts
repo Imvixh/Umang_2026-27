@@ -107,7 +107,14 @@ export async function sendRegistrationEmails(opts: {
   isTeam: boolean;
   people: MailPerson[];
 }): Promise<void> {
-  if (!emailConfigured() || opts.people.length === 0) return;
+  if (opts.people.length === 0) return;
+  if (!emailConfigured()) {
+    // Visible in Vercel Runtime Logs — NAMES/status only, never values.
+    console.error(
+      `[umang-email] SMTP not configured — SMTP_USER set: ${Boolean(SMTP_USER)}, SMTP_PASS set: ${Boolean(SMTP_PASS)}. Confirmation email skipped.`,
+    );
+    return;
+  }
   const t = transporter();
   const jobs = opts.people.map((person, idx) =>
     t.sendMail({
@@ -126,5 +133,15 @@ export async function sendRegistrationEmails(opts: {
     }),
   );
   // One bad address must not stop the others.
-  await Promise.allSettled(jobs);
+  const results = await Promise.allSettled(jobs);
+  results.forEach((r, i) => {
+    if (r.status === "fulfilled") {
+      console.log(`[umang-email] sent to ${opts.people[i].email}`);
+    } else {
+      // Reason only (auth failed / connection / rejected) — never the password.
+      console.error(
+        `[umang-email] FAILED to ${opts.people[i].email}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`,
+      );
+    }
+  });
 }

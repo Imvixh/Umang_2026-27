@@ -388,8 +388,11 @@ export async function POST(req: Request) {
           enrollmentId: c.enrollmentId,
         })),
       });
-    } catch {
+    } catch (mailErr) {
       // SMTP not configured yet or a send failed — registration still stands.
+      console.error(
+        `[umang-email] unexpected mail error: ${mailErr instanceof Error ? mailErr.message : String(mailErr)}`,
+      );
     }
   } catch (err) {
     return bad(
