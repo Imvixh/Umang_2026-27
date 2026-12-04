@@ -2,13 +2,19 @@
 
 Single self-contained file: `index.html` (homepage + game pages + admin panel).
 
-## Run it in VS Code
-1. Open this `localhost` folder in VS Code.
-2. Right-click `index.html` → "Open with Live Server"
-   (or run `npx serve .` in the folder's terminal).
-3. Site khulega http://localhost:5500 (Live Server) pe.
+## Run it in VS Code (sabse easy)
+1. Repo ka ROOT folder VS Code mein kholo (jahan package.json hai).
+2. Terminal mein sirf ye chalao:
+   ```
+   npm run dev
+   ```
+3. Browser mein kholo: http://localhost:3000
 
-Admin panel: URL ke end mein `#/admin` lagao — e.g. http://localhost:5500/#/admin
+Ya phir bina npm ke: is `localhost` folder ko VS Code mein kholo,
+`index.html` pe right-click → "Open with Live Server"
+(site http://localhost:5500 pe khulega).
+
+Admin panel: URL ke end mein `#/admin` lagao — e.g. http://localhost:3000/#/admin
 Login demo: username, password aur 6-digit code mein kuch bhi bhar ke Login dabao.
 
 Note: Webcam (live photo capture) aur Print sirf localhost / https pe kaam

@@ -1,0 +1,1 @@
+{"description":"Umang 2026-27 inter-college fest portal (design preview + localhost test version)","name":"umang-2026-27","private":true,"scripts":{"dev":"npx --yes serve localhost -l 3000","start":"npx --yes serve localhost -l 3000"},"version":"0.1.0"}
