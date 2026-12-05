@@ -736,27 +736,43 @@ export default function HomePage() {
             2026–27.
           </p>
           <div className="coord-cards">
-            {(["Male", "Female"] as const).map((gender) => (
-              <div className="shc-card" key={gender}>
-                <div
-                  className="shc-photo"
-                  role="img"
-                  aria-label={`Photo of the Sports Head Coordinator (${gender}) — coming soon`}
-                >
-                  <span className="face">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
-                  </span>
-                  <span className="soon">Photo coming soon</span>
+            {[
+              {
+                role: "Boys",
+                name: "Aaditya Kumar",
+                roll: "23Cs07",
+                phone: "7488564365",
+                email: "adityaraj341764@gmail.com",
+                photo: "/coordinators/boys-head-coordinator-aaditya-kumar.jpg",
+                pos: "center 18%",
+              },
+              {
+                role: "Girls",
+                name: "Sonam Singh",
+                roll: "23cs01",
+                phone: "9199514328",
+                email: "Sonamsingh00819@gmail.com",
+                photo: "/coordinators/girls-head-coordinator-sonam-singh.jpg",
+                pos: "center 42%",
+              },
+            ].map((c) => (
+              <div className="shc-card" key={c.role}>
+                <div className="shc-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={c.photo}
+                    alt={`Photo of ${c.name}, ${c.role} Head Coordinator`}
+                    style={{ objectPosition: c.pos }}
+                  />
                 </div>
                 <div className="shc-body">
                   <h3>
-                    Sports Head Coordinator{" "}
-                    <span className="accent">({gender})</span>
+                    {c.role} Head <span className="accent">Coordinator</span>
                   </h3>
-                  <p className="shc-name">Name coming soon</p>
-                  <p className="shc-branch">Branch coming soon</p>
-                  <p className="shc-contact">Phone number coming soon</p>
-                  <p className="shc-contact">Email ID coming soon</p>
+                  <p className="shc-name">{c.name}</p>
+                  <p className="shc-contact">Roll No: {c.roll}</p>
+                  <p className="shc-contact">Phone: {c.phone}</p>
+                  <p className="shc-contact">Email: {c.email}</p>
                 </div>
               </div>
             ))}

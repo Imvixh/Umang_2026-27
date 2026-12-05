@@ -357,17 +357,15 @@ nav.main a.cta:hover{background:var(--red-dark)}
 /* ---------- sports head coordinators : two static photo cards ---------- */
 .coord-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:600px;margin:0 auto}
 .shc-card{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
-.shc-photo{background:var(--paper-2);border-bottom:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink-soft);text-align:center;padding:14px 10px}
-.shc-photo .face{width:48px;height:48px;border-radius:50%;background:#1b3260;border:2px solid var(--gold);color:#fff;display:flex;align-items:center;justify-content:center}
-.shc-photo .soon{font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a9b7cf}
+.shc-photo{background:var(--paper-2);border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:center;padding:14px 10px}
+.shc-photo img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);display:block}
 .shc-body{padding:12px 14px 14px}
 .shc-body h3{margin:0 0 6px;font-size:1rem;color:#fff}
 .shc-body h3 .accent{color:var(--gold)}
-.shc-name{margin:0 0 2px;font-size:.9rem;font-weight:700;color:#fff}
-.shc-branch{margin:0 0 8px;font-size:.82rem;color:var(--ink-soft)}
-.shc-contact{margin:0 0 2px;font-size:.8rem;color:var(--ink-soft)}
+.shc-name{margin:0 0 4px;font-size:.9rem;font-weight:700;color:#fff}
+.shc-contact{margin:0 0 2px;font-size:.8rem;color:var(--ink-soft);overflow-wrap:anywhere}
 .shc-contact:last-child{margin-bottom:0}
-@media(max-width:700px){.coord-cards{gap:10px}.shc-photo{padding:10px 6px;gap:5px}.shc-photo .face{width:40px;height:40px}.shc-photo .soon{font-size:.58rem;letter-spacing:.05em}.shc-body{padding:10px 10px 12px}.shc-body h3{font-size:.82rem}.shc-name{font-size:.8rem}.shc-branch{font-size:.72rem}.shc-contact{font-size:.7rem}}
+@media(max-width:700px){.coord-cards{gap:10px}.shc-photo{padding:10px 6px}.shc-photo img{width:76px;height:76px}.shc-body{padding:10px 10px 12px}.shc-body h3{font-size:.82rem}.shc-name{font-size:.8rem}.shc-contact{font-size:.7rem}}
 
 /* ---------- footer ---------- */
 footer{background:#040914;color:#93a7c6;padding:52px 0 0;border-top:1px solid var(--line)}
