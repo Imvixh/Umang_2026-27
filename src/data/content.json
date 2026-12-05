@@ -102,7 +102,7 @@
     "Squad size: Captain + 8 Players (per college)",
     "The captain registers the whole team (Add Member style)",
     "Every member's photo and details are required",
-    "The rule book will be on the game page soon"
+    "Read the official Volleyball rule book below before registering — both Volleyball coordinators are listed on this page"
    ]
   },
   {
@@ -119,7 +119,8 @@
    "points": [
     "A separate entry for each event",
     "Your single Enrollment ID works for all your events",
-    "Event-wise timings will be in the schedule"
+    "Event-wise timings will be in the schedule",
+    "Read the official Athletics rule book below before registering — both Athletics coordinators are listed on this page"
    ]
   },
   {
@@ -285,7 +286,26 @@
     "/design/img-34.jpg"
    ],
    "regType": "team",
-   "limit": 8
+   "limit": 8,
+   "rulebook": "/rulebooks/volleyball-rulebook.pdf",
+   "coordinators": [
+    {
+     "name": "Md Liyaquat Hussain",
+     "tag": "Boys",
+     "branch": "CSE",
+     "phone": "6299801489",
+     "photo": "/games/volleyball/coordinator-md-liyaquat-hussain.jpg",
+     "pos": "center 5%"
+    },
+    {
+     "name": "Anjali Ashwini Singh",
+     "tag": "Girls",
+     "branch": "CSE",
+     "phone": "9279975518",
+     "photo": "/games/volleyball/coordinator-anjali-ashwini-singh.jpg",
+     "pos": "center 5%"
+    }
+   ]
   },
   {
    "slug": "athletics",
@@ -296,7 +316,29 @@
     "/design/img-35.jpg",
     "/design/img-36.jpg"
    ],
-   "regType": "individual"
+   "regType": "individual",
+   "rulebook": "/rulebooks/athletics-rulebook.pdf",
+   "coordinators": [
+    {
+     "name": "Mulan Singh",
+     "tag": "Boys",
+     "branch": "Civil",
+     "phone": "7549187544",
+     "photo": "/games/athletics/coordinator-mulan-singh.jpg"
+    },
+    {
+     "name": "Amit Kumar",
+     "tag": "Boys",
+     "phone": "7004293644",
+     "photo": "/games/athletics/coordinator-amit-kumar.jpg"
+    },
+    {
+     "name": "Kanika Shagal",
+     "tag": "Girls",
+     "branch": "EE",
+     "photo": "/games/athletics/coordinator-kanika-shagal.jpg"
+    }
+   ]
   },
   {
    "slug": "carrom",

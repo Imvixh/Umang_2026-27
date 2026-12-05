@@ -162,7 +162,13 @@ export default async function GamePage({
             below.
           </p>
           {game.coordinators && game.coordinators.length > 0 ? (
-            <div className="coord-duo">
+            <div
+              className={
+                game.coordinators.length >= 3
+                  ? "coord-duo coord-trio"
+                  : "coord-duo"
+              }
+            >
               {game.coordinators.map((c) => (
                 <div className="principal" key={c.name}>
                   <div className="principal-photo">
@@ -185,24 +191,27 @@ export default async function GamePage({
                       {c.branch ? ` · ${c.branch} Branch` : ""}
                     </p>
                     <p>
-                      {c.name} is a {game.name} Coordinator at Umang
-                      2026&ndash;27, helping with fixtures, teams and match-day
-                      arrangements. For any question about {game.name},
-                      contact directly on the number below.
+                      {c.name} is {/^[AEIOU]/i.test(game.name) ? "an" : "a"}{" "}
+                      {game.name} Coordinator at Umang 2026&ndash;27, helping
+                      with fixtures, teams and match-day arrangements.
+                      {(c.phone || c.email) &&
+                        ` For any question about ${game.name}, contact directly on the number below.`}
                     </p>
-                    <p>
-                      {c.phone && (
-                        <>
-                          Phone: <b style={{ color: "#fff" }}>{c.phone}</b>
-                        </>
-                      )}
-                      {c.phone && c.email && <br />}
-                      {c.email && (
-                        <>
-                          Email: <b style={{ color: "#fff" }}>{c.email}</b>
-                        </>
-                      )}
-                    </p>
+                    {(c.phone || c.email) && (
+                      <p>
+                        {c.phone && (
+                          <>
+                            Phone: <b style={{ color: "#fff" }}>{c.phone}</b>
+                          </>
+                        )}
+                        {c.phone && c.email && <br />}
+                        {c.email && (
+                          <>
+                            Email: <b style={{ color: "#fff" }}>{c.email}</b>
+                          </>
+                        )}
+                      </p>
+                    )}
                   </div>
                 </div>
               ))}
