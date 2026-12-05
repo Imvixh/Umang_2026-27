@@ -37,7 +37,7 @@
    "no": "01",
    "cat": "Team Game",
    "name": "Cricket",
-   "img": "/games/cricket/ground-main.jpg",
+   "img": "/games/cricket/hero-action.jpg",
    "desc": "The crown jewel of Umang — leather-ball battles on the main ground where every six shakes the boundary ropes. Bring your best squad, your loudest supporters, and fight for the trophy every college wants to lift.",
    "meta": [
     "Team Game",
@@ -200,7 +200,7 @@
    "groundDesc": "The main cricket ground of GEC Bhojpur — a full-size field with a prepared pitch, boundary ropes and seating for supporters from all six colleges. This is where the opening match and the final will be played.",
    "gallery": [
     "/games/cricket/pitch.jpg",
-    "/games/cricket/ground-track.jpg"
+    "/games/cricket/ground-main.jpg"
    ],
    "regType": "team",
    "limit": 14,
