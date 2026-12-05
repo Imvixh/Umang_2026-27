@@ -33,6 +33,7 @@ export interface GameCoordinator {
   phone?: string;
   email?: string;
   photo?: string;
+  pos?: string; // object-position that centres the face in the round photo
 }
 
 export interface Game extends GameContent, GameExtra {}

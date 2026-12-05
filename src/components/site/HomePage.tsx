@@ -755,7 +755,7 @@ export default function HomePage() {
                 phone: "9199514328",
                 email: "Sonamsingh00819@gmail.com",
                 photo: "/coordinators/girls-head-coordinator-sonam-singh.jpg",
-                pos: "center 42%",
+                pos: "center 66%",
               },
             ].map((c) => (
               <div className="shc-card" key={c.role}>

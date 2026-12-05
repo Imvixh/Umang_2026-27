@@ -159,9 +159,9 @@ nav.main a.cta:hover{background:var(--red-dark)}
 .principal-photo{display:flex;align-items:center;justify-content:center}
 .principal-photo img{width:264px;height:264px;border-radius:50%;object-fit:cover;border:4px solid var(--gold);box-shadow:0 14px 34px rgba(0,0,0,.45);background:var(--paper-2)}
 .fp-anamika{object-position:50% 38%}
-.fp-deonath{object-position:50% 30%}
-.fp-shweta{object-position:50% 16%}
-.fp-pankaj{object-position:50% 28%}
+.fp-deonath{object-position:50% 15%}
+.fp-shweta{object-position:50% 0%}
+.fp-pankaj{object-position:50% 5%}
 .principal-text h3{font-size:1.55rem;margin:10px 0 2px;color:#fff}
 .p-role{color:var(--orange);font-weight:700;margin:0 0 14px;font-size:.95rem;letter-spacing:.03em}
 .principal-text p{margin:0 0 12px;max-width:640px;color:#d5deee}

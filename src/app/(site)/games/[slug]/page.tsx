@@ -155,7 +155,7 @@ export default async function GamePage({
       <section className="gp-sec">
         <div className="wrap">
           <h2 className="sec">
-            Game <span className="accent">Coordinator</span>
+            {game.name} <span className="accent">Coordinator</span>
           </h2>
           <p className="sec-sub">
             For any question about {game.name}, contact the coordinator
@@ -171,7 +171,7 @@ export default async function GamePage({
                       <img
                         src={c.photo}
                         alt={c.name}
-                        style={{ objectPosition: "center 20%" }}
+                        style={{ objectPosition: c.pos ?? "center 20%" }}
                       />
                     ) : (
                       <span className="coord-av">C</span>
@@ -180,12 +180,12 @@ export default async function GamePage({
                   <div className="principal-text">
                     <h3>{c.name}</h3>
                     <p className="p-role">
-                      Main Coordinator &mdash; {game.name}
+                      {game.name} Coordinator
                       {c.tag ? ` (${c.tag})` : ""}
                       {c.branch ? ` · ${c.branch} Branch` : ""}
                     </p>
                     <p>
-                      {c.name} is a Main Coordinator for {game.name} at Umang
+                      {c.name} is a {game.name} Coordinator at Umang
                       2026&ndash;27, helping with fixtures, teams and match-day
                       arrangements. For any question about {game.name},
                       contact directly on the number below.
@@ -215,7 +215,9 @@ export default async function GamePage({
                   <img
                     src={game.coordinator.photo}
                     alt={game.coordinator.name}
-                    style={{ objectPosition: "center 20%" }}
+                    style={{
+                      objectPosition: game.coordinator.pos ?? "center 20%",
+                    }}
                   />
                 ) : (
                   <span className="coord-av">C</span>
@@ -224,13 +226,13 @@ export default async function GamePage({
               <div className="principal-text">
                 <h3>{game.coordinator.name}</h3>
                 <p className="p-role">
-                  Main Coordinator &mdash; {game.name}
+                  {game.name} Coordinator
                   {game.coordinator.branch
                     ? ` · ${game.coordinator.branch} Branch`
                     : ""}
                 </p>
                 <p>
-                  {game.coordinator.name} is the Main Coordinator for{" "}
+                  {game.coordinator.name} is the {game.name} Coordinator for{" "}
                   {game.name} at Umang 2026&ndash;27, looking after the{" "}
                   {game.name} fixtures, teams and match-day arrangements. For
                   any question about {game.name} &mdash; rules, fixtures or
@@ -258,7 +260,7 @@ export default async function GamePage({
                 <span className="coord-av">C</span>
                 <div>
                   <h3>
-                    Main Coordinator &mdash; {game.name}{" "}
+                    {game.name} Coordinator{" "}
                     <span className="sample-tag">Sample</span>
                   </h3>
                   <p className="role">Contact for all {game.name} queries</p>
@@ -269,8 +271,8 @@ export default async function GamePage({
                       fontSize: ".95rem",
                     }}
                   >
-                    Phone and email of the {game.name} coordinator will appear
-                    here — students can call or write for fixtures, rules and
+                    The phone number of the {game.name} coordinator will
+                    appear here — students can call for fixtures, rules and
                     registration help.
                   </p>
                 </div>

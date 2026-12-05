@@ -231,14 +231,16 @@
      "tag": "Girls",
      "branch": "CSE",
      "phone": "7004500449",
-     "photo": "/games/kabaddi/coordinator-muskan-kumari.jpg"
+     "photo": "/games/kabaddi/coordinator-muskan-kumari.jpg",
+     "pos": "center 30%"
     },
     {
      "name": "Ayush Pratap",
      "tag": "Boys",
      "branch": "Civil",
      "phone": "9852662238",
-     "photo": "/games/kabaddi/coordinator-ayush-pratap.jpg"
+     "photo": "/games/kabaddi/coordinator-ayush-pratap.jpg",
+     "pos": "center 15%"
     }
    ]
   },
@@ -268,7 +270,8 @@
      "tag": "Girls",
      "branch": "CSE",
      "phone": "9199514328",
-     "photo": "/coordinators/girls-head-coordinator-sonam-singh.jpg"
+     "photo": "/coordinators/girls-head-coordinator-sonam-singh.jpg",
+     "pos": "center 66%"
     }
    ]
   },
