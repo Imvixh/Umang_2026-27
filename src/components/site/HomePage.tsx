@@ -5,13 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GAMES, SHOWCASE_COLLEGES } from "@/data/content";
 
 const HERO_CAPS = [
-  "GEC Bhojpur — Host College",
+  "Team Umang — GEC Bhojpur",
+  "Badminton — GEC Bhojpur",
   "Main Ground — Where the Matches Happen",
   "Athletics Track — Field Events",
 ];
 const HERO_IMGS = [
-  { src: "/design/img-04.jpg", alt: "College campus" },
-  { src: "/design/img-05.jpg", alt: "Sports ground" },
+  { src: "/hero/hero-team-umang.jpg", alt: "Team Umang group photo in front of the Umang banner at GEC Bhojpur" },
+  { src: "/hero/hero-badminton.jpg", alt: "Badminton being played at GEC Bhojpur" },
+  { src: "/hero/hero-ground-track.jpg", alt: "Main ground and athletics track" },
   { src: "/design/img-06.jpg", alt: "Athletics event" },
 ];
 
@@ -23,6 +25,14 @@ const FACULTY = [
     name: "Dr. Anamika",
     role: "Principal, GEC Bhojpur — Patron, Umang 2026–27",
     text: "Dr. Anamika, Principal of GEC Bhojpur, is the patron of Umang 2026–27, providing overall guidance and support for the Patna Division level fest hosted by the college.",
+  },
+  {
+    img: "/faculty/dean-dr-pankaj-kumar-shrivastav.jpg",
+    cls: "fp-pankaj",
+    alt: "Dr. Pankaj Kumar Shrivastav, Dean of GEC Bhojpur",
+    name: "Dr. Pankaj Kumar Shrivastav",
+    role: "Dean, GEC Bhojpur — Umang 2026–27",
+    text: "Dr. Pankaj Kumar Shrivastav, Dean of GEC Bhojpur, supports the academic and administrative coordination of the fest, helping the event run smoothly for students arriving from all six participating colleges.",
   },
   {
     img: "/faculty/sports-nodal-prof-deonath-kumar.jpg",
@@ -39,14 +49,6 @@ const FACULTY = [
     name: "Prof. Shweta Rawat",
     role: "Creative Arts Nodal Officer, GEC Bhojpur — Creative Arts Coordination, Umang 2026–27",
     text: "Prof. Shweta Rawat, the Creative Arts Nodal Officer, looks after the cultural and creative side of the fest — stage programmes, ceremonies and creative activities held alongside the sports events.",
-  },
-  {
-    img: "/faculty/dean-dr-pankaj-kumar-shrivastav.jpg",
-    cls: "fp-pankaj",
-    alt: "Dr. Pankaj Kumar Shrivastav, Dean of GEC Bhojpur",
-    name: "Dr. Pankaj Kumar Shrivastav",
-    role: "Dean, GEC Bhojpur — Umang 2026–27",
-    text: "Dr. Pankaj Kumar Shrivastav, Dean of GEC Bhojpur, supports the academic and administrative coordination of the fest, helping the event run smoothly for students arriving from all six participating colleges.",
   },
 ];
 
