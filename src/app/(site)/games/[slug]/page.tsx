@@ -24,7 +24,7 @@ export default async function GamePage({
     <div>
       <div className="gp-hero">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="bg" src={game.img} alt={game.name} />
+        <img className="bg" src={game.heroImg ?? game.img} alt={game.name} />
         <div className="gp-hero-in">
           <Link className="gp-back" href="/#games">
             &larr; Back to All Games
@@ -143,55 +143,53 @@ export default async function GamePage({
             For any question about {game.name}, contact the coordinator
             below.
           </p>
-          <div className="gp-card">
-            {game.coordinator ? (
-              <div className="coord">
+          {game.coordinator ? (
+            <div className="principal">
+              <div className="principal-photo">
                 {game.coordinator.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={game.coordinator.photo}
                     alt={game.coordinator.name}
-                    style={{
-                      width: 92,
-                      height: 92,
-                      borderRadius: "50%",
-                      objectFit: "cover",
-                      objectPosition: "center 20%",
-                      border: "3px solid var(--gold)",
-                      flex: "0 0 auto",
-                    }}
+                    style={{ objectPosition: "center 20%" }}
                   />
                 ) : (
                   <span className="coord-av">C</span>
                 )}
-                <div>
-                  <h3>{game.coordinator.name}</h3>
-                  <p className="role">
-                    Main Coordinator &mdash; {game.name}
-                    {game.coordinator.branch
-                      ? ` · ${game.coordinator.branch}`
-                      : ""}
-                  </p>
-                  <p
-                    style={{
-                      margin: 0,
-                      color: "var(--ink-soft)",
-                      fontSize: ".95rem",
-                    }}
-                  >
-                    {game.coordinator.phone && (
-                      <>Phone: {game.coordinator.phone}</>
-                    )}
-                    {game.coordinator.phone && game.coordinator.email && (
-                      <br />
-                    )}
-                    {game.coordinator.email && (
-                      <>Email: {game.coordinator.email}</>
-                    )}
-                  </p>
-                </div>
               </div>
-            ) : (
+              <div className="principal-text">
+                <h3>{game.coordinator.name}</h3>
+                <p className="p-role">
+                  Main Coordinator &mdash; {game.name}
+                  {game.coordinator.branch
+                    ? ` · ${game.coordinator.branch} Branch`
+                    : ""}
+                </p>
+                <p>
+                  {game.coordinator.name} is the Main Coordinator for{" "}
+                  {game.name} at Umang 2026&ndash;27, looking after the{" "}
+                  {game.name} fixtures, teams and match-day arrangements. For
+                  any question about {game.name} &mdash; rules, fixtures or
+                  registration help &mdash; contact directly on the number
+                  below.
+                </p>
+                <p>
+                  {game.coordinator.phone && (
+                    <>
+                      Phone: <b style={{ color: "#fff" }}>{game.coordinator.phone}</b>
+                    </>
+                  )}
+                  {game.coordinator.phone && game.coordinator.email && <br />}
+                  {game.coordinator.email && (
+                    <>
+                      Email: <b style={{ color: "#fff" }}>{game.coordinator.email}</b>
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="gp-card">
               <div className="coord">
                 <span className="coord-av">C</span>
                 <div>
@@ -213,8 +211,8 @@ export default async function GamePage({
                   </p>
                 </div>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

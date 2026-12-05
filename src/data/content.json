@@ -204,6 +204,7 @@
    ],
    "regType": "team",
    "limit": 14,
+   "heroImg": "/games/cricket/hero-action.jpg",
    "rulebook": "/rulebooks/cricket-rulebook.pdf",
    "coordinator": {
     "name": "Gautam Kumar Gupta",
