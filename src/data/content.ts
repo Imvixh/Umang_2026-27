@@ -20,6 +20,7 @@ export interface GameExtra {
   regType: "team" | "individual" | "group";
   limit?: number; // members a captain/lead can ADD (captain not counted)
   rulebook?: string; // public path of the official rule book PDF, when provided
+  fixture?: string; // public path of the official match-fixtures PDF, when provided
   heroImg?: string; // game-page hero background, when different from img
   coordinator?: GameCoordinator; // a single main coordinator
   coordinators?: GameCoordinator[]; // two or more coordinators, shown together in one row

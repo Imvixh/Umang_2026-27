@@ -31,9 +31,11 @@ export function GameHeroCtas() {
 export function RuleBookButtons({
   gameName,
   pdf,
+  openLabel = "Open Rule Book",
 }: {
   gameName: string;
   pdf?: string;
+  openLabel?: string;
 }) {
   const [showNote, setShowNote] = useState(false);
   if (pdf) {
@@ -45,7 +47,7 @@ export function RuleBookButtons({
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open Rule Book
+          {openLabel}
         </a>
         <a className="btn btn-line btn-sm" href={pdf} download>
           Download PDF

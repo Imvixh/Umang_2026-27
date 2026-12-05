@@ -131,6 +131,24 @@ export default async function GamePage({
             </div>
             <RuleBookButtons gameName={game.name} pdf={game.rulebook} />
           </div>
+          {game.fixture && (
+            <div className="rulebook" style={{ marginTop: 16 }}>
+              <div className="rb-ic">PDF</div>
+              <div style={{ flex: "1 1 320px" }}>
+                <h3>{game.name} Match Fixtures &mdash; Umang 2026&ndash;27</h3>
+                <p>
+                  The official fixture list for {game.name} — group matches
+                  and cross matches between the colleges. Check your
+                  team&rsquo;s matches before the fest days.
+                </p>
+              </div>
+              <RuleBookButtons
+                gameName={game.name}
+                pdf={game.fixture}
+                openLabel="Open Fixtures"
+              />
+            </div>
+          )}
         </div>
       </section>
 
