@@ -355,17 +355,17 @@ nav.main a.cta:hover{background:var(--red-dark)}
 @media(max-width:480px){.idcard-body{grid-template-columns:1fr}.id-photos{flex-direction:row}.id-photo{flex:1}}
 
 /* ---------- sports head coordinators : two static photo cards ---------- */
-.coord-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:600px;margin:0 auto}
+.coord-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:680px;margin:0 auto}
 .shc-card{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
 .shc-photo{background:var(--paper-2);border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:center;padding:14px 10px}
-.shc-photo img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);display:block}
+.shc-photo img{width:176px;height:176px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 10px 24px rgba(0,0,0,.4);display:block}
 .shc-body{padding:12px 14px 14px}
 .shc-body h3{margin:0 0 6px;font-size:1rem;color:#fff}
 .shc-body h3 .accent{color:var(--gold)}
 .shc-name{margin:0 0 4px;font-size:.9rem;font-weight:700;color:#fff}
 .shc-contact{margin:0 0 2px;font-size:.8rem;color:var(--ink-soft);overflow-wrap:anywhere}
 .shc-contact:last-child{margin-bottom:0}
-@media(max-width:700px){.coord-cards{gap:10px}.shc-photo{padding:10px 6px}.shc-photo img{width:76px;height:76px}.shc-body{padding:10px 10px 12px}.shc-body h3{font-size:.82rem}.shc-name{font-size:.8rem}.shc-contact{font-size:.7rem}}
+@media(max-width:700px){.coord-cards{gap:10px}.shc-photo{padding:12px 6px}.shc-photo img{width:108px;height:108px;border-width:2px}.shc-body{padding:10px 10px 12px}.shc-body h3{font-size:.82rem}.shc-name{font-size:.8rem}.shc-contact{font-size:.7rem}}
 
 /* ---------- footer ---------- */
 footer{background:#040914;color:#93a7c6;padding:52px 0 0;border-top:1px solid var(--line)}
