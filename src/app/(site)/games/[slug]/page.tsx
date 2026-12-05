@@ -143,7 +143,53 @@ export default async function GamePage({
             For any question about {game.name}, contact the coordinator
             below.
           </p>
-          {game.coordinator ? (
+          {game.coordinators && game.coordinators.length > 0 ? (
+            <div className="coord-duo">
+              {game.coordinators.map((c) => (
+                <div className="principal" key={c.name}>
+                  <div className="principal-photo">
+                    {c.photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={c.photo}
+                        alt={c.name}
+                        style={{ objectPosition: "center 20%" }}
+                      />
+                    ) : (
+                      <span className="coord-av">C</span>
+                    )}
+                  </div>
+                  <div className="principal-text">
+                    <h3>{c.name}</h3>
+                    <p className="p-role">
+                      Main Coordinator &mdash; {game.name}
+                      {c.tag ? ` (${c.tag})` : ""}
+                      {c.branch ? ` · ${c.branch} Branch` : ""}
+                    </p>
+                    <p>
+                      {c.name} is a Main Coordinator for {game.name} at Umang
+                      2026&ndash;27, helping with fixtures, teams and match-day
+                      arrangements. For any question about {game.name},
+                      contact directly on the number below.
+                    </p>
+                    <p>
+                      {c.phone && (
+                        <>
+                          Phone: <b style={{ color: "#fff" }}>{c.phone}</b>
+                        </>
+                      )}
+                      {c.phone && c.email && <br />}
+                      {c.email && (
+                        <>
+                          Email: <b style={{ color: "#fff" }}>{c.email}</b>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : game.coordinator ? (
             <div className="principal">
               <div className="principal-photo">
                 {game.coordinator.photo ? (

@@ -55,7 +55,7 @@
    "no": "02",
    "cat": "Team Game",
    "name": "Kabaddi",
-   "img": "/design/img-19.jpg",
+   "img": "/games/kabaddi/action-raid.jpg",
    "desc": "Mud, muscle and lightning raids — kabaddi at Umang is pure raw energy. One fearless raider against seven defenders, and every single raid can flip the whole match in seconds.",
    "meta": [
     "Team Game",
@@ -66,7 +66,7 @@
     "Squad size: Captain + 9 Players (per college)",
     "The captain registers the whole team (Add Member style)",
     "Every player's photo and details are required separately",
-    "Rules and the coordinator's contact will be on the game page"
+    "Read the official Kabaddi rule book below before registering — both Kabaddi coordinators are listed on this page"
    ]
   },
   {
@@ -219,11 +219,28 @@
    "venue": "Kabaddi Court",
    "groundDesc": "The college kabaddi court with a proper mat surface and marked lines, right beside the main ground — so the crowd from the cricket matches can walk over and fill the stands for every raid.",
    "gallery": [
-    "/design/img-29.jpg",
-    "/design/img-30.jpg"
+    "/games/kabaddi/gallery-tackle.jpg",
+    "/games/kabaddi/gallery-court.jpg"
    ],
    "regType": "team",
-   "limit": 9
+   "limit": 9,
+   "rulebook": "/rulebooks/kabaddi-rulebook.pdf",
+   "coordinators": [
+    {
+     "name": "Muskan Kumari",
+     "tag": "Girls",
+     "branch": "CSE",
+     "phone": "7004500449",
+     "photo": "/games/kabaddi/coordinator-muskan-kumari.jpg"
+    },
+    {
+     "name": "Ayush Pratap",
+     "tag": "Boys",
+     "branch": "Civil",
+     "phone": "9852662238",
+     "photo": "/games/kabaddi/coordinator-ayush-pratap.jpg"
+    }
+   ]
   },
   {
    "slug": "badminton",

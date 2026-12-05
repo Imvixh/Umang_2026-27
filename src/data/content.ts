@@ -21,13 +21,17 @@ export interface GameExtra {
   limit?: number; // members a captain/lead can ADD (captain not counted)
   rulebook?: string; // public path of the official rule book PDF, when provided
   heroImg?: string; // game-page hero background, when different from img
-  coordinator?: {
-    name: string;
-    branch?: string;
-    phone?: string;
-    email?: string;
-    photo?: string;
-  };
+  coordinator?: GameCoordinator; // a single main coordinator
+  coordinators?: GameCoordinator[]; // two or more coordinators, shown together in one row
+}
+
+export interface GameCoordinator {
+  name: string;
+  tag?: string; // e.g. "Boys" / "Girls" when a game has both
+  branch?: string;
+  phone?: string;
+  email?: string;
+  photo?: string;
 }
 
 export interface Game extends GameContent, GameExtra {}

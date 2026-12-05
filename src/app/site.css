@@ -176,6 +176,14 @@ nav.main a.cta:hover{background:var(--red-dark)}
 @media(max-width:760px){.principal{grid-template-columns:1fr}.principal-photo img{width:232px;height:232px}}
 @media(max-width:560px){.faculty-slider{gap:8px}.faculty-btn{width:44px;height:44px;font-size:1.3rem}.faculty-dots span{width:22px}}
 
+/* ---------- game page: two coordinators in one row (no slider) ---------- */
+.coord-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.coord-duo .principal{grid-template-columns:158px 1fr;gap:20px;align-items:start}
+.coord-duo .principal-photo img{width:158px;height:158px;border-width:3px}
+.coord-duo .principal-text h3{font-size:1.22rem;margin-top:2px}
+.coord-duo .principal-text p{font-size:.92rem}
+@media(max-width:900px){.coord-duo{grid-template-columns:1fr;gap:24px}}
+
 /* ---------- colleges carousel ---------- */
 .car-viewport{overflow:hidden;margin:0 -8px}
 .car-track{display:flex;transition:transform .55s ease}
