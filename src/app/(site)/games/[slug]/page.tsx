@@ -129,7 +129,7 @@ export default async function GamePage({
                 colleges.
               </p>
             </div>
-            <RuleBookButtons gameName={game.name} />
+            <RuleBookButtons gameName={game.name} pdf={game.rulebook} />
           </div>
         </div>
       </section>
@@ -137,67 +137,83 @@ export default async function GamePage({
       <section className="gp-sec">
         <div className="wrap">
           <h2 className="sec">
-            Coordinator &amp; <span className="accent">Nodal Officer</span>
+            Game <span className="accent">Coordinator</span>
           </h2>
           <p className="sec-sub">
             For any question about {game.name}, contact the coordinator
             below.
           </p>
           <div className="gp-card">
-            <div className="coord">
-              <span className="coord-av">C</span>
-              <div>
-                <h3>
-                  Main Coordinator &mdash; {game.name}{" "}
-                  <span className="sample-tag">Sample</span>
-                </h3>
-                <p className="role">Contact for all {game.name} queries</p>
-                <p
-                  style={{
-                    margin: 0,
-                    color: "var(--ink-soft)",
-                    fontSize: ".95rem",
-                  }}
-                >
-                  Phone and email of the {game.name} coordinator will appear
-                  here — students can call or write for fixtures, rules and
-                  registration help.
-                </p>
+            {game.coordinator ? (
+              <div className="coord">
+                {game.coordinator.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={game.coordinator.photo}
+                    alt={game.coordinator.name}
+                    style={{
+                      width: 92,
+                      height: 92,
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                      objectPosition: "center 20%",
+                      border: "3px solid var(--gold)",
+                      flex: "0 0 auto",
+                    }}
+                  />
+                ) : (
+                  <span className="coord-av">C</span>
+                )}
+                <div>
+                  <h3>{game.coordinator.name}</h3>
+                  <p className="role">
+                    Main Coordinator &mdash; {game.name}
+                    {game.coordinator.branch
+                      ? ` · ${game.coordinator.branch}`
+                      : ""}
+                  </p>
+                  <p
+                    style={{
+                      margin: 0,
+                      color: "var(--ink-soft)",
+                      fontSize: ".95rem",
+                    }}
+                  >
+                    {game.coordinator.phone && (
+                      <>Phone: {game.coordinator.phone}</>
+                    )}
+                    {game.coordinator.phone && game.coordinator.email && (
+                      <br />
+                    )}
+                    {game.coordinator.email && (
+                      <>Email: {game.coordinator.email}</>
+                    )}
+                  </p>
+                </div>
               </div>
-            </div>
-          </div>
-          <div className="gp-card" style={{ marginTop: 16 }}>
-            <div className="coord">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/faculty/sports-nodal-prof-deonath-kumar.jpg"
-                alt="Prof. Deonath Kumar"
-                style={{
-                  width: 92,
-                  height: 92,
-                  borderRadius: "50%",
-                  objectFit: "cover",
-                  border: "3px solid var(--gold)",
-                }}
-              />
-              <div>
-                <h3>Prof. Deonath Kumar</h3>
-                <p className="role">
-                  Nodal Officer &middot; Sports Nodal Officer, GEC Bhojpur
-                </p>
-                <p
-                  style={{
-                    margin: 0,
-                    color: "var(--ink-soft)",
-                    fontSize: ".95rem",
-                  }}
-                >
-                  Nodal Officer for {game.name} and all sporting events of
-                  Umang 2026&ndash;27 — fixtures, grounds and officials are
-                  coordinated under his guidance.
-                </p>
+            ) : (
+              <div className="coord">
+                <span className="coord-av">C</span>
+                <div>
+                  <h3>
+                    Main Coordinator &mdash; {game.name}{" "}
+                    <span className="sample-tag">Sample</span>
+                  </h3>
+                  <p className="role">Contact for all {game.name} queries</p>
+                  <p
+                    style={{
+                      margin: 0,
+                      color: "var(--ink-soft)",
+                      fontSize: ".95rem",
+                    }}
+                  >
+                    Phone and email of the {game.name} coordinator will appear
+                    here — students can call or write for fixtures, rules and
+                    registration help.
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>

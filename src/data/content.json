@@ -37,7 +37,7 @@
    "no": "01",
    "cat": "Team Game",
    "name": "Cricket",
-   "img": "/design/img-18.jpg",
+   "img": "/games/cricket/ground-main.jpg",
    "desc": "The crown jewel of Umang — leather-ball battles on the main ground where every six shakes the boundary ropes. Bring your best squad, your loudest supporters, and fight for the trophy every college wants to lift.",
    "meta": [
     "Team Game",
@@ -48,7 +48,7 @@
     "Squad size: Captain + 14 Players (per college)",
     "The captain registers the whole team (Add Member style)",
     "Every player's photo and details are required separately",
-    "The rule book and schedule will be on the game page soon"
+    "Read the official Cricket rule book below before registering — the match schedule will be announced soon"
    ]
   },
   {
@@ -199,11 +199,18 @@
    "venue": "Main Ground",
    "groundDesc": "The main cricket ground of GEC Bhojpur — a full-size field with a prepared pitch, boundary ropes and seating for supporters from all six colleges. This is where the opening match and the final will be played.",
    "gallery": [
-    "/design/img-27.jpg",
-    "/design/img-28.jpg"
+    "/games/cricket/pitch.jpg",
+    "/games/cricket/ground-track.jpg"
    ],
    "regType": "team",
-   "limit": 14
+   "limit": 14,
+   "rulebook": "/rulebooks/cricket-rulebook.pdf",
+   "coordinator": {
+    "name": "Gautam Kumar Gupta",
+    "branch": "Civil",
+    "phone": "6204300374",
+    "photo": "/games/cricket/coordinator-gautam-kumar-gupta.jpg"
+   }
   },
   {
    "slug": "kabaddi",

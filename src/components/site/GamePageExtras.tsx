@@ -28,8 +28,31 @@ export function GameHeroCtas() {
   );
 }
 
-export function RuleBookButtons({ gameName }: { gameName: string }) {
+export function RuleBookButtons({
+  gameName,
+  pdf,
+}: {
+  gameName: string;
+  pdf?: string;
+}) {
   const [showNote, setShowNote] = useState(false);
+  if (pdf) {
+    return (
+      <div className="gp-cta-row" style={{ marginTop: 0 }}>
+        <a
+          className="btn btn-red btn-sm"
+          href={pdf}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open Rule Book
+        </a>
+        <a className="btn btn-line btn-sm" href={pdf} download>
+          Download PDF
+        </a>
+      </div>
+    );
+  }
   return (
     <>
       <div className="gp-cta-row" style={{ marginTop: 0 }}>

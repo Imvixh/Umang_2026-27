@@ -19,6 +19,14 @@ export interface GameExtra {
   gallery: string[];
   regType: "team" | "individual" | "group";
   limit?: number; // members a captain/lead can ADD (captain not counted)
+  rulebook?: string; // public path of the official rule book PDF, when provided
+  coordinator?: {
+    name: string;
+    branch?: string;
+    phone?: string;
+    email?: string;
+    photo?: string;
+  };
 }
 
 export interface Game extends GameContent, GameExtra {}
