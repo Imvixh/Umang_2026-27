@@ -306,8 +306,8 @@ nav.main a.cta:hover{background:var(--red-dark)}
 #devPageView{background:var(--bg)}
 .dev-hero{min-height:320px}
 .dev-card{display:grid;grid-template-columns:330px minmax(0,1fr);background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
-.dev-photo{background:#fff;line-height:0}
-.dev-photo img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.dev-photo{display:flex;align-items:center;justify-content:center;padding:30px 6px 30px 30px;line-height:0}
+.dev-photo img{width:288px;height:288px;max-width:100%;border-radius:50%;object-fit:cover;object-position:center;display:block;border:4px solid var(--gold);box-shadow:0 16px 36px rgba(0,0,0,.5)}
 .dev-info{padding:28px 30px}
 .dev-info h3{margin:0 0 2px;color:#fff;font-size:1.6rem}
 .dev-role{color:var(--orange);font-weight:700;font-size:.95rem;margin:0 0 18px}
@@ -320,7 +320,8 @@ nav.main a.cta:hover{background:var(--red-dark)}
 .dev-about{margin:0;color:var(--ink-soft);font-size:.97rem;line-height:1.65}
 @media(max-width:760px){
   .dev-card{grid-template-columns:1fr}
-  .dev-photo img{height:auto;max-height:430px}
+  .dev-photo{padding:24px 24px 4px}
+  .dev-photo img{width:208px;height:208px}
   .dev-info{padding:22px}
   .dev-details dt{flex-basis:128px}
 }

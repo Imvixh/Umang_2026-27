@@ -155,7 +155,7 @@
    "points": [
     "Single student registration",
     "No need to bring your own chess clock — the college will provide one",
-    "Tie-break rules will be in the rule book"
+    "Read the official Chess rule book below before registering — both Chess coordinators are listed on this page"
    ]
   },
   {
@@ -172,7 +172,7 @@
    "points": [
     "Single student registration",
     "It is better to bring your own racket",
-    "The draw and timings will be in the schedule"
+    "Read the official Table Tennis rule book below before registering — the Table Tennis coordinator is listed on this page"
    ]
   },
   {
@@ -189,7 +189,7 @@
    "points": [
     "Group and solo entries are both welcome",
     "Register your act with every performer's details",
-    "The stage schedule will be announced soon"
+    "Read the official Culture & Arts rule book below before registering — the Culture & Arts coordinator is listed on this page"
    ]
   }
  ],
@@ -361,7 +361,23 @@
     "/design/img-39.jpg",
     "/design/img-40.jpg"
    ],
-   "regType": "individual"
+   "regType": "individual",
+   "rulebook": "/rulebooks/chess-rulebook.pdf",
+   "coordinators": [
+    {
+     "name": "Priyanshu Raj",
+     "tag": "Boys",
+     "branch": "CSE",
+     "phone": "8235149260",
+     "photo": "/games/chess/coordinator-priyanshu-raj.jpg"
+    },
+    {
+     "name": "Kumud Bala",
+     "tag": "Girls",
+     "branch": "CSE",
+     "photo": "/games/chess/coordinator-kumud-bala.jpg"
+    }
+   ]
   },
   {
    "slug": "table-tennis",
@@ -372,7 +388,14 @@
     "/design/img-41.jpg",
     "/design/img-42.jpg"
    ],
-   "regType": "individual"
+   "regType": "individual",
+   "rulebook": "/rulebooks/table-tennis-rulebook.pdf",
+   "coordinator": {
+    "name": "Sangharsh Kumar",
+    "branch": "CSE",
+    "phone": "6207340584",
+    "photo": "/games/table-tennis/coordinator-sangharsh-kumar.jpg"
+   }
   },
   {
    "slug": "culture-arts",
@@ -383,7 +406,14 @@
     "/design/img-43.jpg",
     "/design/img-44.jpg"
    ],
-   "regType": "group"
+   "regType": "group",
+   "rulebook": "/rulebooks/culture-arts-rulebook.pdf",
+   "coordinator": {
+    "name": "Tejaswi Singh",
+    "branch": "CSE",
+    "phone": "9315256527",
+    "photo": "/games/culture-arts/coordinator-tejaswi-singh.jpg"
+   }
   }
  ]
 }
