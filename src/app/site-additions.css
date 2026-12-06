@@ -87,16 +87,17 @@
 
 /* College login gate (2026-12-06): login card in the registration
    section, the locked-college block inside the form, and the header
-   badge shown while a college account is logged in. Design 3 dark. */
+   badge shown while a college account is logged in. Design 3 (now
+   Saffron Cream Light since the 2026-12-06 recolor). */
 .college-login .f-grid {
   margin-bottom: 4px;
 }
 
 .locked-college {
   background: var(--paper-2);
-  border: 1px solid #2c3f63;
+  border: 1px solid var(--line);
   border-left: 4px solid var(--gold);
-  color: #fff;
+  color: var(--ink);
   padding: 11px 12px;
   min-height: 46px;
 }
@@ -115,9 +116,9 @@
    same family as .locked-college, marks the checking/testing mode. */
 .organiser-note {
   background: var(--paper-2);
-  border: 1px solid #2c3f63;
+  border: 1px solid var(--line);
   border-left: 4px solid var(--gold);
-  color: #fff;
+  color: var(--ink);
   padding: 11px 12px;
   margin-bottom: 16px;
 }
@@ -150,7 +151,7 @@
 }
 .college-badge-btn {
   background: transparent;
-  border: 1px solid rgba(255, 194, 28, 0.55);
+  border: 1px solid rgba(217, 147, 13, 0.55);
   color: #fff;
   font: inherit;
   font-size: 0.78rem;
@@ -161,7 +162,7 @@
   cursor: pointer;
 }
 .college-badge-btn:hover {
-  background: rgba(255, 194, 28, 0.14);
+  background: rgba(217, 147, 13, 0.18);
 }
 
 /* Gate overlay (user's final flow, 2026-12-06): the college login
@@ -178,7 +179,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(4, 9, 20, 0.55);
+  background: rgba(24, 6, 4, 0.45);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   display: flex;
@@ -193,7 +194,7 @@
   margin: auto;
 }
 .gate-modal .college-login {
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 24px 60px rgba(24, 6, 4, 0.45);
 }
 /* Popup look: the two fields stack in one column inside the modal
    (the inline fallback card in the form section keeps two columns). */

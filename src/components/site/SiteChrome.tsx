@@ -198,7 +198,7 @@ export default function SiteChrome({
             Developed by <Link href="/developer">Vishal Kumar</Link> — 4th
             Year CSE Student, GEC Bhojpur
             <br />
-            <span style={{ fontSize: ".82rem", color: "#7288ab" }}>
+            <span style={{ fontSize: ".82rem", color: "#cdb09a" }}>
               © Umang 2026–27 · GEC Bhojpur
             </span>
           </div>

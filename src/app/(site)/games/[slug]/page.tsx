@@ -216,13 +216,13 @@ export default async function GamePage({
                       <p>
                         {c.phone && (
                           <>
-                            Phone: <b style={{ color: "#fff" }}>{c.phone}</b>
+                            Phone: <b style={{ color: "#33241a" }}>{c.phone}</b>
                           </>
                         )}
                         {c.phone && c.email && <br />}
                         {c.email && (
                           <>
-                            Email: <b style={{ color: "#fff" }}>{c.email}</b>
+                            Email: <b style={{ color: "#33241a" }}>{c.email}</b>
                           </>
                         )}
                       </p>
@@ -266,13 +266,13 @@ export default async function GamePage({
                 <p>
                   {game.coordinator.phone && (
                     <>
-                      Phone: <b style={{ color: "#fff" }}>{game.coordinator.phone}</b>
+                      Phone: <b style={{ color: "#33241a" }}>{game.coordinator.phone}</b>
                     </>
                   )}
                   {game.coordinator.phone && game.coordinator.email && <br />}
                   {game.coordinator.email && (
                     <>
-                      Email: <b style={{ color: "#fff" }}>{game.coordinator.email}</b>
+                      Email: <b style={{ color: "#33241a" }}>{game.coordinator.email}</b>
                     </>
                   )}
                 </p>
