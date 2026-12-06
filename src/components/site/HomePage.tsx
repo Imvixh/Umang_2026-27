@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { GAMES, SHOWCASE_COLLEGES } from "@/data/content";
+
+// Start downloading the Games-section card photos as soon as the homepage
+// code loads, so they are already in the browser cache when the visitor
+// scrolls down to the Games section instead of popping in late.
+for (const g of GAMES) preload(g.img, { as: "image" });
 import HomeGateModal from "./HomeGateModal";
 import type { GateSessionInfo } from "./CollegeLoginCard";
 
@@ -661,7 +667,12 @@ export default function HomePage() {
                 </div>
                 <div className="game-ph">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={g.img} alt={`${g.name} photo`} loading="lazy" />
+                  <img
+                    src={g.img}
+                    alt={`${g.name} photo`}
+                    loading="eager"
+                    fetchPriority="high"
+                  />
                 </div>
               </Link>
             ))}

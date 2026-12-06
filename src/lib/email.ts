@@ -55,11 +55,15 @@ function mailHtml(opts: {
   registrationId?: string;
   teamList?: MailPerson[];
   isCaptain: boolean;
+  // Event-first games (Athletics + Culture & Arts) have no captain:
+  // the primary registrant is "Participant 1", so the group list is
+  // labelled "Participants" and the ID line drops the word "Team".
+  isEventEntry?: boolean;
 }) {
-  const { person, gameName, collegeName, eventName, registrationId, teamList, isCaptain } = opts;
+  const { person, gameName, collegeName, eventName, registrationId, teamList, isCaptain, isEventEntry } = opts;
   const teamRows =
     isCaptain && teamList && teamList.length > 1
-      ? `<p style="margin:18px 0 6px;font-weight:bold;color:#0a1730;">Your Team (Registration ID: ${esc(registrationId || "")})</p>
+      ? `<p style="margin:18px 0 6px;font-weight:bold;color:#0a1730;">${isEventEntry ? "Participants" : "Your Team"} (Registration ID: ${esc(registrationId || "")})</p>
          <table cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-size:14px;">
            ${teamList
              .map(
@@ -73,7 +77,7 @@ function mailHtml(opts: {
     registrationId && !isCaptain
       ? ""
       : registrationId
-        ? `<p style="margin:4px 0;">Team Registration ID: <strong>${esc(registrationId)}</strong></p>`
+        ? `<p style="margin:4px 0;">${isEventEntry ? "Registration ID" : "Team Registration ID"}: <strong>${esc(registrationId)}</strong></p>`
         : "";
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#222;">
@@ -99,7 +103,7 @@ function mailHtml(opts: {
         <li>Bring 2 passport-size photographs.</li>
         <li>Bring your <strong>original</strong> college ID card.</li>
         <li>Bring your <strong>original</strong> registration slip.</li>
-        <li>Team captains: bring your college's original team list.</li>
+        <li>${isEventEntry ? "Bring your college's original participant list." : "Team captains: bring your college's original team list."}</li>
       </ul>
       <p style="margin:16px 0 0;font-size:13px;color:#555;">Please keep this email safe. We look forward to seeing you at GEC Bhojpur.<br/>— Team Umang 2026-27, GEC Bhojpur</p>
       <div style="margin:18px 0 0;padding-top:12px;border-top:1px solid #e3e3e3;">
@@ -128,6 +132,7 @@ export async function sendRegistrationEmails(opts: {
   eventName?: string;
   registrationId?: string;
   isTeam: boolean;
+  isEventEntry?: boolean;
   people: MailPerson[];
 }): Promise<void> {
   if (opts.people.length === 0) return;
@@ -152,6 +157,7 @@ export async function sendRegistrationEmails(opts: {
         registrationId: opts.registrationId,
         teamList: opts.isTeam ? opts.people : undefined,
         isCaptain: idx === 0,
+        isEventEntry: opts.isEventEntry,
       }),
     }),
   );

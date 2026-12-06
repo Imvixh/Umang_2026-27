@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -21,28 +22,123 @@ export function SignOutButton() {
   );
 }
 
+interface IndexEntry {
+  e: string;
+  n: string;
+  c: string;
+}
+
+/** The student index is fetched once per browser session and kept in
+ *  module memory (shared by every SearchBox on every admin page), so
+ *  suggestions filter locally on the desk machine — no request per
+ *  keystroke. Submitting the form keeps the exact old behaviour: it
+ *  navigates straight to the typed Enrollment ID's page. */
+let searchIndex: IndexEntry[] | null = null;
+let searchIndexPromise: Promise<IndexEntry[]> | null = null;
+
+function loadSearchIndex(): Promise<IndexEntry[]> {
+  if (searchIndex) return Promise.resolve(searchIndex);
+  if (!searchIndexPromise) {
+    searchIndexPromise = fetch("/api/admin/index")
+      .then((r) => (r.ok ? r.json() : { students: [] }))
+      .then((d: { students?: IndexEntry[] }) => {
+        searchIndex = d.students ?? [];
+        return searchIndex;
+      })
+      .catch(() => {
+        searchIndexPromise = null;
+        return [] as IndexEntry[];
+      });
+  }
+  return searchIndexPromise;
+}
+
 export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
   const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [matches, setMatches] = useState<IndexEntry[]>([]);
+  const [open, setOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  async function updateMatches(v: string) {
+    setQuery(v);
+    const q = v.trim().toUpperCase();
+    if (q.length < 2) {
+      setMatches([]);
+      setOpen(false);
+      return;
+    }
+    const idx = await loadSearchIndex();
+    const found = idx
+      .filter(
+        (s) =>
+          s.e.toUpperCase().includes(q) || s.n.toUpperCase().includes(q),
+      )
+      .slice(0, 8);
+    setMatches(found);
+    setOpen(found.length > 0);
+  }
+
+  function go(eid: string) {
+    setOpen(false);
+    router.push(`/admin/student/${encodeURIComponent(eid.toUpperCase())}`);
+  }
+
   return (
     <form
       className="adm-search"
       onSubmit={(e) => {
         e.preventDefault();
-        const v = new FormData(e.currentTarget).get("eid");
-        if (typeof v === "string" && v.trim()) {
-          router.push(`/admin/student/${encodeURIComponent(v.trim().toUpperCase())}`);
+        if (query.trim()) {
+          setOpen(false);
+          router.push(
+            `/admin/student/${encodeURIComponent(query.trim().toUpperCase())}`,
+          );
         }
       }}
     >
       <input
+        ref={inputRef}
         name="eid"
         placeholder="Search by Enrollment ID — e.g. BUX-10001"
         autoFocus={autoFocus}
         aria-label="Enrollment ID"
+        autoComplete="off"
+        value={query}
+        onChange={(e) => updateMatches(e.target.value)}
+        onFocus={() => {
+          // Warm the index as soon as the desk clicks into the box, so
+          // the first keystrokes already filter locally.
+          void loadSearchIndex();
+          if (matches.length > 0) setOpen(true);
+        }}
+        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
       />
       <button className="adm-btn" type="submit">
         Search Student
       </button>
+      {open && (
+        <div className="adm-suggest" role="listbox" aria-label="Matching students">
+          {matches.map((m) => (
+            <Link
+              key={m.e}
+              href={`/admin/student/${encodeURIComponent(m.e)}`}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                go(m.e);
+              }}
+            >
+              <span>
+                <b>{m.e}</b> · {m.n}
+              </span>
+              <span className="adm-suggest-college">{m.c}</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </form>
   );
 }

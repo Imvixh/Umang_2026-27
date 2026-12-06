@@ -191,6 +191,29 @@ table.adm-table img { width: 44px; height: 54px; object-fit: cover; border-radiu
   .team-print-page:last-child { page-break-after: auto; break-after: auto; }
 }
 
+/* Panel speed (2026-12-06): loading skeletons + search suggestions */
+.adm-skel {
+  background: #e4e4e4; border-radius: 12px;
+  animation: adm-pulse 1.15s ease-in-out infinite;
+}
+@keyframes adm-pulse { 50% { opacity: 0.55; } }
+.adm-loading-note { color: #666; font-size: 0.9rem; margin-top: 10px; }
+
+.adm-search { position: relative; }
+.adm-suggest {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40;
+  background: #fff; border: 1px solid #bbb; border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); overflow: hidden;
+}
+.adm-suggest a {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 10px 14px; color: #111; text-decoration: none; font-size: 0.95rem;
+  border-bottom: 1px solid #eee;
+}
+.adm-suggest a:last-child { border-bottom: none; }
+.adm-suggest a:hover { background: #f2f2f2; }
+.adm-suggest-college { color: #666; font-size: 0.82rem; font-weight: 700; }
+
 /* Registration open/close switch (dashboard) */
 .reg-toggle {
   display: flex; align-items: center; justify-content: space-between;

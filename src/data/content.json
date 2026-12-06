@@ -115,7 +115,7 @@
     "Individual",
     "Track & Field"
    ],
-   "about": "Athletics includes several events — Javelin Throw, Shot Put and running events. Every student registers for their chosen event(s); the final event list will come with the schedule.",
+   "about": "Athletics includes several events — sprints, relays, jumps and throws. While registering, choose your event from the list in the form; each event takes a fixed number of participants per college, and all of them register together in the one form.",
    "points": [
     "A separate entry for each event",
     "Your single Enrollment ID works for all your events",
@@ -185,10 +185,10 @@
     "Group & Solo",
     "Main Stage"
    ],
-   "about": "Culture & Arts brings the stage events of Umang — group dance, solo performances, singing and more, from all six colleges. Register your act here; the stage programme and timings will be announced with the schedule.",
+   "about": "Culture & Arts brings the stage events of Umang — debates, singing, writing, painting and more, from all six colleges. While registering, choose your event from the list in the form and register all its participants together; the stage programme and timings will be announced with the schedule.",
    "points": [
     "Group and solo entries are both welcome",
-    "Register your act with every performer's details",
+    "Register with every participant's details for your event",
     "Read the official Culture & Arts rule book below before registering — the Culture & Arts coordinator is listed on this page"
    ]
   }
@@ -316,7 +316,7 @@
     "/design/img-35.jpg",
     "/design/img-36.jpg"
    ],
-   "regType": "individual",
+   "regType": "event",
    "rulebook": "/rulebooks/athletics-rulebook.pdf",
    "coordinators": [
     {
@@ -353,13 +353,23 @@
    "limit": 3,
    "rulebook": "/rulebooks/carrom-rule-book-and-fixtures.pdf",
    "rulebookLabel": "Carrom Rule Book / Fixtures",
-   "coordinator": {
-    "name": "Vishal Kumar",
-    "branch": "CSE",
-    "phone": "9102199639",
-    "photo": "/developer/vishal-kumar.png",
-    "pos": "center"
-   }
+   "coordinators": [
+    {
+     "name": "Vishal Kumar",
+     "tag": "Boys",
+     "branch": "CSE",
+     "phone": "9102199639",
+     "photo": "/developer/vishal-kumar.png",
+     "pos": "center"
+    },
+    {
+     "name": "Saloni Kumari",
+     "tag": "Girls",
+     "branch": "Electrical Engineering",
+     "photo": "/games/carrom/coordinator-saloni-kumari.jpg",
+     "pos": "center"
+    }
+   ]
   },
   {
    "slug": "chess",
@@ -399,12 +409,22 @@
    ],
    "regType": "individual",
    "rulebook": "/rulebooks/table-tennis-rulebook.pdf",
-   "coordinator": {
-    "name": "Sangharsh Kumar",
-    "branch": "CSE",
-    "phone": "6207340584",
-    "photo": "/games/table-tennis/coordinator-sangharsh-kumar.jpg"
-   }
+   "coordinators": [
+    {
+     "name": "Sangharsh Kumar",
+     "tag": "Boys",
+     "branch": "CSE",
+     "phone": "6207340584",
+     "photo": "/games/table-tennis/coordinator-sangharsh-kumar.jpg"
+    },
+    {
+     "name": "Aliya Naaz",
+     "tag": "Girls",
+     "branch": "CSE",
+     "photo": "/games/table-tennis/coordinator-aliya-naaz.jpg",
+     "pos": "center"
+    }
+   ]
   },
   {
    "slug": "culture-arts",
@@ -415,7 +435,7 @@
     "/design/img-43.jpg",
     "/design/img-44.jpg"
    ],
-   "regType": "group",
+   "regType": "event",
    "rulebook": "/rulebooks/culture-arts-rulebook.pdf",
    "coordinator": {
     "name": "Tejaswi Singh",

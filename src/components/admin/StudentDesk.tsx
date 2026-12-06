@@ -2,8 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { StudentDetail, TeamPrintCard } from "@/lib/admin-data";
 import { collegeById } from "@/lib/colleges";
+import {
+  isEventGameSlug,
+  isPairGameSlug,
+  suppressesCaptainLabel,
+} from "@/data/content";
 
 /** The Umang ID card itself — used for the single-student print and for
  *  every page of the team print, always in the same approved format. */
@@ -163,6 +169,7 @@ function DisclaimerBlock() {
 }
 
 export default function StudentDesk({ detail }: { detail: StudentDetail }) {
+  const router = useRouter();
   const college = collegeById(detail.collegeId);
   const [status, setStatus] = useState(detail.status);
   const [livePhoto, setLivePhoto] = useState<string | null>(detail.livePhoto);
@@ -179,7 +186,7 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
       (e) =>
         e.gameName +
         (e.eventName ? ` — ${e.eventName}` : "") +
-        (e.isCaptain ? " (Captain)" : ""),
+        (e.isCaptain && !suppressesCaptainLabel(e.gameSlug) ? " (Captain)" : ""),
     )
     .join(", ");
   const teamLine = detail.entries.find((e) => e.teamRegistrationId);
@@ -216,6 +223,11 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
     if (res.ok) {
       setStatus("verified");
       setMsg("Student marked as Verified.");
+      // Drop the client router cache so the dashboard / college list /
+      // captain's team table refetch with this new status instead of
+      // showing the cached copy (local state above already shows it
+      // here instantly).
+      router.refresh();
     } else {
       const d = await res.json().catch(() => ({}));
       setMsg(d.error || "Could not mark verified. Please try again.");
@@ -226,7 +238,14 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
     setMsg("");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user" },
+        // A sensible fixed resolution starts faster and matches the
+        // capture size below — the camera no longer negotiates its
+        // maximum (often 1080p) just for an ID-card photo.
+        video: {
+          facingMode: "user",
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
         audio: false,
       });
       streamRef.current = stream;
@@ -251,12 +270,19 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
   async function capture() {
     const video = videoRef.current;
     if (!video) return;
+    // Cap the capture at 960px on the long side: plenty for the ID
+    // card, but the JPEG drops from several hundred KB (full webcam
+    // resolution) to roughly 100 KB, so saving over fest Wi-Fi is
+    // noticeably quicker.
+    const vw = video.videoWidth || 640;
+    const vh = video.videoHeight || 480;
+    const scale = Math.min(1, 960 / Math.max(vw, vh));
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 480;
+    canvas.width = Math.round(vw * scale);
+    canvas.height = Math.round(vh * scale);
     canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.85),
+      canvas.toBlob(resolve, "image/jpeg", 0.82),
     );
     stopCamera();
     if (!blob) {
@@ -276,6 +302,10 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
       const d = await res.json();
       setLivePhoto(d.url || URL.createObjectURL(blob));
       setMsg("Live photo captured and attached to the ID card.");
+      // Same cache invalidation as Mark as Verified — the captain's
+      // team table must show this member's photo as captured when the
+      // desk navigates back to it.
+      router.refresh();
     } else {
       const d = await res.json().catch(() => ({}));
       setMsg(d.error || "Live photo could not be saved. Please try again.");
@@ -293,7 +323,11 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
           <div><b>Game / Event</b>{gameLine || "—"}</div>
           {teamLine?.teamRegistrationId && (
             <div>
-              <b>Team Registration ID</b>
+              <b>
+                {suppressesCaptainLabel(teamLine.gameSlug)
+                  ? "Registration ID"
+                  : "Team Registration ID"}
+              </b>
               {teamLine.teamRegistrationId}
               {teamLine.teamName ? ` · ${teamLine.teamName}` : ""}
             </div>
@@ -360,21 +394,31 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
 
       {detail.captainTeams.map((team, ti) => {
         const missingLive = team.printCards.filter((c) => !cardLivePhoto(c));
+        // Event games (Athletics + Culture & Arts): the group is an
+        // event entry, not a team — Participant 1 is the primary
+        // record, never labelled Captain. Pair games (Chess + Table
+        // Tennis) get the same treatment: a player entry whose
+        // primary record is Player 1, never a captain.
+        const isEventTeam = isEventGameSlug(team.gameSlug);
+        const isPairTeam = isPairGameSlug(team.gameSlug);
+        const isGroupEntry = isEventTeam || isPairTeam;
         return (
           <div className="adm-card" key={ti}>
             <h2>
-              Team — {team.gameName}
+              {isGroupEntry ? "Participants" : "Team"} — {team.gameName}
               {team.eventName ? ` (${team.eventName})` : ""}
             </h2>
             <p style={{ margin: "0 0 12px", color: "#555", fontSize: ".92rem" }}>
               {team.teamName ? `${team.teamName} · ` : ""}
               {team.teamRegistrationId
-                ? `Team Registration ID: ${team.teamRegistrationId} · `
+                ? `${isGroupEntry ? "Registration ID" : "Team Registration ID"}: ${team.teamRegistrationId} · `
                 : ""}
               {team.members.length} student{team.members.length === 1 ? "" : "s"}{" "}
-              in this team. Open each member to check documents, mark verified
-              and capture the live photo one by one — then print the whole
-              team&apos;s ID cards here in one go.
+              {isEventTeam
+                ? "registered together for this event. Open each participant to check documents, mark verified and capture the live photo one by one — then print all their ID cards here in one go."
+                : isPairTeam
+                  ? "registered together in this entry. Open each player to check documents, mark verified and capture the live photo one by one — then print all their ID cards here in one go."
+                  : "in this team. Open each member to check documents, mark verified and capture the live photo one by one — then print the whole team's ID cards here in one go."}
             </p>
             <div style={{ overflowX: "auto" }}>
               <table className="adm-table">
@@ -397,7 +441,7 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
                       <tr key={m.enrollmentId}>
                         <td>
                           {m.fullName}
-                          {m.isCaptain ? " (Captain)" : ""}
+                          {m.isCaptain && !isGroupEntry ? " (Captain)" : ""}
                         </td>
                         <td>{m.enrollmentId}</td>
                         <td>{mStatus === "verified" ? "Verified" : "Pending"}</td>
@@ -423,16 +467,20 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
                 disabled={missingLive.length > 0}
                 title={
                   missingLive.length === 0
-                    ? "Print every team member's ID card in one print job"
-                    : "Capture the live photo of every team member first"
+                    ? isGroupEntry
+                      ? "Print every player's ID card in one print job"
+                      : "Print every team member's ID card in one print job"
+                    : isGroupEntry
+                      ? "Capture the live photo of every player first"
+                      : "Capture the live photo of every team member first"
                 }
                 onClick={() => doPrint(ti)}
               >
-                Print Team ID Cards
+                {isGroupEntry ? "Print ID Cards" : "Print Team ID Cards"}
               </button>
               {missingLive.length > 0 && (
                 <span style={{ alignSelf: "center", color: "#b91c1c", fontSize: ".9rem" }}>
-                  Team print is blocked — live photo missing for:{" "}
+                  {isGroupEntry ? "Print" : "Team print"} is blocked — live photo missing for:{" "}
                   {missingLive.map((c) => c.fullName).join(", ")}.
                 </span>
               )}

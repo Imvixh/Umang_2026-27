@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CULTURE_EVENTS, type Game } from "@/data/content";
+import {
+  eventConfigFor,
+  isPairGameSlug,
+  pairGameLimit,
+  type Game,
+} from "@/data/content";
 import { compressImage } from "@/lib/compress-image";
 import { COLLEGES } from "@/lib/colleges";
 import CollegeLoginCard, {
@@ -108,14 +113,33 @@ interface SuccessData {
 
 export default function RegistrationForm({ game }: { game: Game }) {
   const isTeam = game.regType === "team";
-  const isGroup = game.regType === "group";
-  const hasMembers = isTeam || isGroup;
+  // Event-first games (Athletics + Culture & Arts, user's design
+  // 2026-12-06): no captain/lead anywhere — the form starts with the
+  // college and a "Select Event" dropdown, and selecting an event
+  // opens exactly that event's number of participant forms
+  // (Participant 1..N, all mandatory). The one exception is an event
+  // with no per-college limit (Culture "Others"): one participant
+  // form plus an Add Participant button, no upper cap.
+  const isEventGame = game.regType === "event";
+  const eventConfig = isEventGame ? eventConfigFor(game.slug) : undefined;
+  // Pair-entry games (Chess + Table Tennis, user fix 2026-12-06):
+  // the individual form plus OPTIONAL extra players via
+  // "Add Member" — Chess up to 2 people in one submission, Table
+  // Tennis up to 4 (PAIR_GAME_LIMITS), and no "Captain" anywhere
+  // in these forms.
+  const isPairGame =
+    game.regType === "individual" && isPairGameSlug(game.slug);
+  const hasMembers = isTeam;
   const limit = game.limit ?? null;
 
   const [lead, setLead] = useState<Person>(emptyPerson());
   const [members, setMembers] = useState<Person[]>([emptyPerson()]);
+  // Pair games only: the optional added players (Player 2 onwards).
+  // Empty = a single-player submission, exactly as these forms
+  // worked before.
+  const [extras, setExtras] = useState<Person[]>([]);
+  const [participants, setParticipants] = useState<Person[]>([emptyPerson()]);
   const [event, setEvent] = useState("");
-  const [actTitle, setActTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState<SuccessData | null>(null);
@@ -190,6 +214,37 @@ export default function RegistrationForm({ game }: { game: Game }) {
     setLead((p) => ({ ...p, ...patch }));
   const updateMember = (i: number, patch: Partial<Person>) =>
     setMembers((ms) => ms.map((m, j) => (j === i ? { ...m, ...patch } : m)));
+  const updateExtra = (i: number, patch: Partial<Person>) =>
+    setExtras((xs) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const updateParticipant = (i: number, patch: Partial<Person>) =>
+    setParticipants((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+
+  // The participant count of the currently selected event (undefined
+  // event = none selected yet; undefined limit = the event has no
+  // per-college cap, e.g. Culture "Others").
+  const eventLimit =
+    isEventGame && event ? eventConfig?.limits[event] : undefined;
+  const eventUnlimited = isEventGame && event !== "" && eventLimit === undefined;
+
+  const onEventChange = (ev: string) => {
+    setEvent(ev);
+    if (!isEventGame) return;
+    const n = ev ? eventConfig?.limits[ev] : undefined;
+    setParticipants((ps) => {
+      // Limited event: exactly N forms, keeping whatever is already
+      // typed in the forms that stay. Unlimited event: keep the
+      // current forms (at least one).
+      const target = n ?? Math.max(ps.length, 1);
+      const next = ps.slice(0, target);
+      while (next.length < target) next.push(emptyPerson());
+      return next;
+    });
+  };
+
+  const addParticipant = () =>
+    setParticipants((ps) => [...ps, emptyPerson()]);
+  const removeParticipant = (i: number) =>
+    setParticipants((ps) => ps.filter((_, j) => j !== i));
 
   const squadFull = limit !== null && members.length >= limit;
 
@@ -200,6 +255,17 @@ export default function RegistrationForm({ game }: { game: Game }) {
   const removeMember = (i: number) =>
     setMembers((ms) => ms.filter((_, j) => j !== i));
 
+  // Pair games: added players are capped per game — Chess takes
+  // Player 1 + 1, Table Tennis Player 1 + 3 (PAIR_GAME_LIMITS).
+  const pairMax = isPairGame ? (pairGameLimit(game.slug) ?? 1) : 1;
+  const pairFull = extras.length >= pairMax - 1;
+  const addExtra = () => {
+    if (pairFull) return;
+    setExtras((xs) => [...xs, emptyPerson()]);
+  };
+  const removeExtra = (i: number) =>
+    setExtras((xs) => xs.filter((_, j) => j !== i));
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -207,7 +273,18 @@ export default function RegistrationForm({ game }: { game: Game }) {
       setError("Please log in with your college login first.");
       return;
     }
-    const people = hasMembers ? [lead, ...members] : [lead];
+    if (isEventGame && !event) {
+      setError(`Please select the event for ${game.name} first.`);
+      return;
+    }
+    const people = isEventGame
+      ? participants
+      : hasMembers
+        ? [lead, ...members]
+        : // Individual games submit just the lead; pair games add the
+          // optional Player 2 when one was added (extras stays empty
+          // for every other individual game).
+          [lead, ...extras];
     for (const p of people) {
       if (!/^[6-9][0-9]{9}$/.test(p.phone.trim())) {
         setError(
@@ -234,8 +311,7 @@ export default function RegistrationForm({ game }: { game: Game }) {
           // mismatch. For the organiser master login (UMANGADMIN) the
           // server records the registration for this picked college.
           collegeId: college.id,
-          event: isGroup ? event : undefined,
-          actTitle: isGroup ? actTitle : undefined,
+          event: isEventGame ? event : undefined,
           people: people.map((p) => ({
             fullName: p.fullName.trim(),
             rollNumber: p.rollNumber.trim(),
@@ -288,7 +364,13 @@ export default function RegistrationForm({ game }: { game: Game }) {
             {success.registrationId && (
               <tr>
                 <td>
-                  <b>Team Registration ID</b> (captain)
+                  {isEventGame || isPairGame ? (
+                    <b>Registration ID</b>
+                  ) : (
+                    <>
+                      <b>Team Registration ID</b> (captain)
+                    </>
+                  )}
                 </td>
                 <td>
                   <b>{success.registrationId}</b>
@@ -341,23 +423,45 @@ export default function RegistrationForm({ game }: { game: Game }) {
   // session (the derivation above falls back to Bhojpur).
   const formCollege: CollegeSessionInfo = college ?? COLLEGES[0];
 
-  const leadLabels = isGroup
+  const leadLabels = isTeam
     ? {
-        photo: "Passport-size Photo (Lead Performer)",
-        idCard: "College ID Card Photo (Lead Performer)",
-        slip: "Registration Slip Photo (Lead Performer)",
+        photo: "Passport-size Photo (Captain)",
+        idCard: "College ID Card Photo (Captain)",
+        slip: "Registration Slip Photo (Captain)",
       }
-    : isTeam
-      ? {
-          photo: "Passport-size Photo (Captain)",
-          idCard: "College ID Card Photo (Captain)",
-          slip: "Registration Slip Photo (Captain)",
-        }
-      : {
-          photo: "Passport-size Photo",
-          idCard: "College ID Card Photo",
-          slip: "Registration Slip Photo",
-        };
+    : {
+        photo: "Passport-size Photo",
+        idCard: "College ID Card Photo",
+        slip: "Registration Slip Photo",
+      };
+
+  const collegeField = (
+    <div className="f-field full">
+      <label>{isTeam ? "College (Captain's College)" : "College"}</label>
+      {isOrganiser ? (
+        <select
+          value={pickedCollegeId}
+          onChange={(e) => setPickedCollegeId(Number(e.target.value))}
+          aria-label="College (organiser — pick any college to test its form)"
+        >
+          {COLLEGES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <div className="locked-college" aria-readonly="true">
+          <b>{formCollege.name}</b>
+          <span>
+            Locked to your college login — this cannot be changed. To
+            register for another college, log out and log in with that
+            college&apos;s login.
+          </span>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <form
@@ -386,84 +490,214 @@ export default function RegistrationForm({ game }: { game: Game }) {
           <h4 className="cap-head">Captain</h4>
         </>
       )}
-      {isGroup && (
-        <>
-          <h3>Register Your Act</h3>
-          <p className="sub">
-            Group and solo entries are both welcome. Add every performer one
-            by one with Add Member — on submission, one Registration ID for
-            the act is sent to the lead performer&apos;s email. All fields
-            marked * are mandatory.
-          </p>
-          <h4 className="cap-head">Lead Performer</h4>
-        </>
-      )}
-      {!hasMembers && (
+      {isEventGame && (
         <>
           <h3>Register for {game.name}</h3>
           <p className="sub">
-            Every student fills their own form. On submission, your
-            Enrollment ID appears on screen and is sent to your email — the
-            same ID works for all your games. All fields marked * are
-            mandatory, including passport-size photo, college ID card photo
-            and registration slip photo.
+            First select your event — the participant forms for that
+            event open below, and all its participants register together
+            in this one form. Every participant gets their own
+            Enrollment ID on their own email. All fields marked * are
+            mandatory, including passport-size photo, college ID card
+            photo and registration slip photo for every participant.
           </p>
         </>
       )}
-
-      <div className="f-grid">
-        <PersonFields person={lead} update={updateLead} labels={leadLabels} />
-        {isGroup && (
-          <TextField
-            label="Act / Performance Title"
-            value={actTitle}
-            placeholder="e.g. Group Dance — Folk"
-            onChange={setActTitle}
-          />
-        )}
-        <div className="f-field full">
-          <label>{isTeam ? "College (Captain's College)" : "College"}</label>
-          {isOrganiser ? (
-            <select
-              value={pickedCollegeId}
-              onChange={(e) => setPickedCollegeId(Number(e.target.value))}
-              aria-label="College (organiser — pick any college to test its form)"
-            >
-              {COLLEGES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+      {!hasMembers && !isEventGame && (
+        <>
+          <h3>Register for {game.name}</h3>
+          {isPairGame ? (
+            <p className="sub">
+              Fill your own details below as Player 1. Registering
+              together with other players? Add them one by one with
+              Add Member — up to {pairMax} players in total (including
+              you) can register together in this same form. On
+              submission, every player gets their own Enrollment ID on
+              their own email. All fields marked * are mandatory,
+              including passport-size photo, college ID card photo and
+              registration slip photo for every player.
+            </p>
           ) : (
-            <div className="locked-college" aria-readonly="true">
-              <b>{formCollege.name}</b>
-              <span>
-                Locked to your college login — this cannot be changed. To
-                register for another college, log out and log in with that
-                college&apos;s login.
-              </span>
-            </div>
+            <p className="sub">
+              Every student fills their own form. On submission, your
+              Enrollment ID appears on screen and is sent to your email — the
+              same ID works for all your games. All fields marked * are
+              mandatory, including passport-size photo, college ID card photo
+              and registration slip photo.
+            </p>
           )}
-        </div>
-        {isGroup && (
+          {isPairGame && <h4 className="cap-head">Player 1</h4>}
+        </>
+      )}
+
+      {isEventGame ? (
+        <div className="f-grid">
+          {collegeField}
           <div className="f-field full">
             <label>Select Event *</label>
             <select
               required
               value={event}
-              onChange={(e) => setEvent(e.target.value)}
+              onChange={(e) => onEventChange(e.target.value)}
             >
               <option value="">Select Event</option>
-              {CULTURE_EVENTS.map((ev) => (
+              {(eventConfig?.events ?? []).map((ev) => (
                 <option key={ev} value={ev}>
                   {ev}
                 </option>
               ))}
             </select>
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="f-grid">
+          <PersonFields person={lead} update={updateLead} labels={leadLabels} />
+          {collegeField}
+        </div>
+      )}
+
+      {isPairGame && (
+        <>
+          <div>
+            {extras.map((x, i) => (
+              <div className="member-box" key={i}>
+                <h4>
+                  {`Player ${i + 2}`}
+                  <button
+                    type="button"
+                    className="btn btn-line btn-sm"
+                    style={{
+                      float: "right",
+                      minHeight: 36,
+                      padding: "5px 12px",
+                      fontSize: ".78rem",
+                    }}
+                    onClick={() => removeExtra(i)}
+                  >
+                    Remove
+                  </button>
+                </h4>
+                <p
+                  style={{
+                    margin: "0 0 12px",
+                    color: "var(--ink-soft)",
+                    fontSize: ".86rem",
+                  }}
+                >
+                  {isOrganiser
+                    ? "Players belong to the college picked above — college is not asked again for each player. All fields below are mandatory."
+                    : "College is locked to the college you logged in with — players are only from that same college, so college is not asked again. All fields below are mandatory."}
+                </p>
+                <div className="f-grid">
+                  <PersonFields
+                    person={x}
+                    update={(patch) => updateExtra(i, patch)}
+                    labels={{
+                      photo: "Passport-size Photo",
+                      idCard: "College ID Card Photo",
+                      slip: "Registration Slip Photo",
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="gp-cta-row">
+            <button
+              type="button"
+              className="btn btn-navy btn-sm"
+              onClick={addExtra}
+              disabled={pairFull}
+            >
+              + Add Member
+            </button>
+            <span
+              className={`games-note${pairFull ? " squad-full" : ""}`}
+              style={{ alignSelf: "center" }}
+            >
+              {pairFull
+                ? "Player Limit Reached"
+                : `${extras.length} / ${pairMax - 1} players added (Player 1 not counted)`}
+            </span>
+          </div>
+        </>
+      )}
+
+      {isEventGame && !event && (
+        <p className="sub" style={{ marginTop: 16 }}>
+          Select an event above — the participant forms for that event
+          will open here.
+        </p>
+      )}
+
+      {isEventGame && event && (
+        <>
+          <div>
+            {participants.map((p, i) => (
+              <div className="member-box" key={i}>
+                <h4>
+                  Participant {i + 1}
+                  {eventUnlimited && participants.length > 1 && (
+                    <button
+                      type="button"
+                      className="btn btn-line btn-sm"
+                      style={{
+                        float: "right",
+                        minHeight: 36,
+                        padding: "5px 12px",
+                        fontSize: ".78rem",
+                      }}
+                      onClick={() => removeParticipant(i)}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </h4>
+                <p
+                  style={{
+                    margin: "0 0 12px",
+                    color: "var(--ink-soft)",
+                    fontSize: ".86rem",
+                  }}
+                >
+                  {isOrganiser
+                    ? "Participants belong to the college picked above — college is not asked again for each participant. All fields below are mandatory."
+                    : "College is locked to the college you logged in with — participants are only from that same college, so college is not asked again. All fields below are mandatory."}
+                </p>
+                <div className="f-grid">
+                  <PersonFields
+                    person={p}
+                    update={(patch) => updateParticipant(i, patch)}
+                    labels={{
+                      photo: "Passport-size Photo",
+                      idCard: "College ID Card Photo",
+                      slip: "Registration Slip Photo",
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          {eventUnlimited && (
+            <div className="gp-cta-row">
+              <button
+                type="button"
+                className="btn btn-navy btn-sm"
+                onClick={addParticipant}
+              >
+                + Add Participant
+              </button>
+              <span
+                className="games-note"
+                style={{ alignSelf: "center" }}
+              >
+                {participants.length} participant
+                {participants.length > 1 ? "s" : ""} added
+              </span>
+            </div>
+          )}
+        </>
+      )}
 
       {hasMembers && (
         <>
@@ -471,7 +705,7 @@ export default function RegistrationForm({ game }: { game: Game }) {
             {members.map((m, i) => (
               <div className="member-box" key={i}>
                 <h4>
-                  {isGroup ? `Performer ${i + 1}` : `Player ${i + 1}`}
+                  {`Player ${i + 1}`}
                   {members.length > 1 && (
                     <button
                       type="button"
@@ -528,11 +762,9 @@ export default function RegistrationForm({ game }: { game: Game }) {
             >
               {squadFull
                 ? "Squad Full — Limit Reached"
-                : isGroup
-                  ? `${members.length + 1} performer${members.length + 1 > 1 ? "s" : ""} added`
-                  : limit !== null
-                    ? `${members.length} / ${limit} players added (captain not counted)`
-                    : `${members.length} players added (captain not counted)`}
+                : limit !== null
+                  ? `${members.length} / ${limit} players added (captain not counted)`
+                  : `${members.length} players added (captain not counted)`}
             </span>
           </div>
         </>

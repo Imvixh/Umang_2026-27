@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "../site.css";
 import "../site-additions.css";
 import SiteChrome from "@/components/site/SiteChrome";
+import ImageProtection from "@/components/site/ImageProtection";
 
 export const metadata: Metadata = {
   title: "Umang 2026–27 — Inter-College Sports Fest, GEC Bhojpur",
@@ -14,5 +15,10 @@ export default function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <SiteChrome>{children}</SiteChrome>;
+  return (
+    <>
+      <ImageProtection />
+      <SiteChrome>{children}</SiteChrome>
+    </>
+  );
 }

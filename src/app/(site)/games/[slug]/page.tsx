@@ -107,9 +107,11 @@ export default async function GamePage({
             Registration is fully online.{" "}
             {game.regType === "team"
               ? "The captain registers the whole team here — nobody else from the team needs to fill a separate form."
-              : game.regType === "group"
-                ? "Register your act here with every performer's details."
-                : "Fill your own form here — it takes just a few minutes from your phone."}
+              : game.regType === "event"
+                ? "Choose your event in the form below — all its participants register together in the one form."
+                : game.regType === "group"
+                  ? "Register your act here with every performer's details."
+                  : "Fill your own form here — it takes just a few minutes from your phone."}
           </p>
           <RegistrationForm game={game} />
         </div>

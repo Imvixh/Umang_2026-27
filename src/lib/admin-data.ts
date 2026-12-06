@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "./supabase/admin";
 import { COLLEGES } from "./colleges";
-import { GAMES } from "@/data/content";
+import { GAMES, suppressesCaptainLabel } from "@/data/content";
 
 export interface DashboardData {
   totalStudents: number;
@@ -134,11 +134,51 @@ export async function getCollegeStudents(
   if (!db) return null;
   const { data, error } = await db
     .from("students")
-    .select("*")
+    // Only the columns the list renders (the row used to carry every
+    // column, including the three storage paths, for every student).
+    .select(
+      "id, enrollment_id, full_name, roll_number, registration_number, email, mobile, college_id, created_at",
+    )
     .eq("college_id", collegeId)
     .order("created_at", { ascending: true });
   if (error || !data) return null;
   return attachGamesAndStatus(db, data);
+}
+
+/**
+ * Signs many storage paths with the batch API — ONE storage request
+ * per chunk of 100 instead of one HTTP request per path (the old
+ * single-path createSignedUrl was being awaited in loops: a cricket
+ * captain's page fired ~30 sequential signing requests, and the full
+ * list one per row). Returns a path → signed URL map; a path that
+ * fails to sign is simply absent from the map.
+ */
+async function signMany(
+  db: Db,
+  bucket: string,
+  paths: (string | null | undefined)[],
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const unique = [...new Set(paths.filter((p): p is string => Boolean(p)))];
+  for (let i = 0; i < unique.length; i += 100) {
+    const chunk = unique.slice(i, i + 100);
+    const { data, error } = await db.storage
+      .from(bucket)
+      .createSignedUrls(chunk, 60 * 60);
+    if (error || !data) {
+      for (const p of chunk) {
+        const { data: one } = await db.storage
+          .from(bucket)
+          .createSignedUrl(p, 60 * 60);
+        if (one?.signedUrl) out.set(p, one.signedUrl);
+      }
+      continue;
+    }
+    for (const item of data) {
+      if (item.path && item.signedUrl) out.set(item.path, item.signedUrl);
+    }
+  }
+  return out;
 }
 
 export async function searchStudent(enrollmentId: string) {
@@ -176,9 +216,16 @@ export interface TeamPrintCard {
   livePhotoUrl: string | null;
 }
 
-/** A team this student captains — member list + printable cards. */
+/** A team this student captains — member list + printable cards.
+ *  For event games (Athletics + Culture & Arts) the "team" is the
+ *  event entry group and its primary record is Participant 1, not a
+ *  captain; the same holds for the pair games (Chess + Table
+ *  Tennis), where the group is a player entry and Player 1 is the
+ *  primary record — gameSlug lets the desk suppress the captain
+ *  label for all of these (see suppressesCaptainLabel). */
 export interface CaptainTeam {
   gameName: string;
+  gameSlug: string;
   eventName: string | null;
   teamRegistrationId: string | null;
   teamName: string | null;
@@ -241,40 +288,51 @@ export async function getStudentDetail(
     ]),
   );
 
+  // All teams referenced by this student's registrations, in ONE
+  // query (this used to be one awaited query per registration).
+  const regs = regsRes.data ?? [];
+  const teamIds = [
+    ...new Set(
+      regs.map((r) => r.team_id as string | null).filter(Boolean) as string[],
+    ),
+  ];
+  const { data: teamRows } = teamIds.length
+    ? await db.from("teams").select("*").in("id", teamIds)
+    : { data: [] as Record<string, unknown>[] };
+  const teamById = new Map(
+    (teamRows ?? []).map((t) => [t.id as string, t]),
+  );
+
   const entries: StudentDetail["entries"] = [];
   const captainTeamRefs: {
     teamId: string;
     gameName: string;
+    gameSlug: string;
     eventName: string | null;
     teamRegistrationId: string | null;
     teamName: string | null;
   }[] = [];
-  for (const r of regsRes.data ?? []) {
+  for (const r of regs) {
     let teamRegistrationId: string | null = null;
     let teamName: string | null = null;
     let eventName: string | null = null;
     let isCaptain = false;
     const g = gameById.get(r.game_id as string);
-    if (r.team_id) {
-      const { data: team } = await db
-        .from("teams")
-        .select("*")
-        .eq("id", r.team_id)
-        .maybeSingle();
-      if (team) {
-        teamRegistrationId = team.registration_id as string;
-        teamName = team.team_name as string;
-        eventName = (team.event_name as string) ?? null;
-        isCaptain = team.captain_id === s.id;
-        if (isCaptain) {
-          captainTeamRefs.push({
-            teamId: r.team_id as string,
-            gameName: g?.name || "",
-            eventName,
-            teamRegistrationId,
-            teamName,
-          });
-        }
+    const team = r.team_id ? teamById.get(r.team_id as string) : undefined;
+    if (team) {
+      teamRegistrationId = team.registration_id as string;
+      teamName = team.team_name as string;
+      eventName = (team.event_name as string) ?? null;
+      isCaptain = team.captain_id === s.id;
+      if (isCaptain) {
+        captainTeamRefs.push({
+          teamId: r.team_id as string,
+          gameName: g?.name || "",
+          gameSlug: g?.slug || "",
+          eventName,
+          teamRegistrationId,
+          teamName,
+        });
       }
     }
     entries.push({
@@ -287,57 +345,69 @@ export async function getStudentDetail(
     });
   }
 
-  async function sign(bucket: string, path: string | null) {
-    if (!path) return null;
-    const { data } = await db!.storage
-      .from(bucket)
-      .createSignedUrl(path, 60 * 60);
-    return data?.signedUrl ?? null;
-  }
-
-  const ver = verRes.data;
-  const [passport, idCard, slip, livePhoto] = await Promise.all([
-    sign("umang-photos", s.passport_photo_path as string),
-    sign("umang-documents", s.id_card_path as string),
-    sign("umang-documents", s.slip_path as string),
-    sign("umang-verification", (ver?.live_photo_path as string) ?? null),
-  ]);
-
   // Teams this student captains (user rule, 2026-12-06): the captain's
   // detail page also carries his whole team for that game — member list
   // (name, Enrollment ID, verified status, live-photo presence) plus a
   // printable ID card per student, so the desk can verify members one by
-  // one and print the entire team in a single print job.
+  // one and print the entire team in a single print job. Every team's
+  // roster is fetched in parallel; all photo/document signing happens
+  // afterwards in three batch calls (one per bucket).
+  const teamData = await Promise.all(
+    captainTeamRefs.map(async (ref) => {
+      const teamRow = teamById.get(ref.teamId);
+      if (!teamRow) return null;
+      const captainId = teamRow.captain_id as string;
+      const { data: memberRows } = await db
+        .from("team_members")
+        .select("student_id")
+        .eq("team_id", ref.teamId);
+      const memberIds = ((memberRows ?? []) as { student_id: string }[])
+        .map((m) => m.student_id)
+        .filter((id) => id !== captainId);
+      const orderedIds = [captainId, ...memberIds];
+      const [memberStudentsRes, memberVersRes] = await Promise.all([
+        db.from("students").select("*").in("id", orderedIds),
+        db
+          .from("verifications")
+          .select("student_id, status, live_photo_path")
+          .in("student_id", orderedIds),
+      ]);
+      return {
+        ref,
+        captainId,
+        orderedIds,
+        students: memberStudentsRes.data ?? [],
+        vers: memberVersRes.data ?? [],
+      };
+    }),
+  );
+
+  const ver = verRes.data;
+  const allMemberStudents = teamData.flatMap((t) => t?.students ?? []);
+  const allMemberVers = teamData.flatMap((t) => t?.vers ?? []);
+  const [photoUrls, docUrls, verUrls] = await Promise.all([
+    signMany(db, "umang-photos", [
+      s.passport_photo_path as string,
+      ...allMemberStudents.map((m) => m.passport_photo_path as string),
+    ]),
+    signMany(db, "umang-documents", [
+      s.id_card_path as string,
+      s.slip_path as string,
+    ]),
+    signMany(db, "umang-verification", [
+      (ver?.live_photo_path as string) ?? null,
+      ...allMemberVers.map((v) => v.live_photo_path as string | null),
+    ]),
+  ]);
+  const signed = (map: Map<string, string>, path: string | null | undefined) =>
+    path ? (map.get(path) ?? null) : null;
+
   const captainTeams: CaptainTeam[] = [];
-  for (const ref of captainTeamRefs) {
-    const { data: teamRow } = await db
-      .from("teams")
-      .select("captain_id")
-      .eq("id", ref.teamId)
-      .maybeSingle();
-    if (!teamRow) continue;
-    const captainId = teamRow.captain_id as string;
-    const { data: memberRows } = await db
-      .from("team_members")
-      .select("student_id")
-      .eq("team_id", ref.teamId);
-    const memberIds = ((memberRows ?? []) as { student_id: string }[])
-      .map((m) => m.student_id)
-      .filter((id) => id !== captainId);
-    const orderedIds = [captainId, ...memberIds];
-    const [memberStudentsRes, memberVersRes] = await Promise.all([
-      db.from("students").select("*").in("id", orderedIds),
-      db
-        .from("verifications")
-        .select("student_id, status, live_photo_path")
-        .in("student_id", orderedIds),
-    ]);
-    const studentById = new Map(
-      (memberStudentsRes.data ?? []).map((x) => [x.id as string, x]),
-    );
-    const verById = new Map(
-      (memberVersRes.data ?? []).map((v) => [v.student_id as string, v]),
-    );
+  for (const t of teamData) {
+    if (!t) continue;
+    const { ref, captainId, orderedIds } = t;
+    const studentById = new Map(t.students.map((x) => [x.id as string, x]));
+    const verById = new Map(t.vers.map((v) => [v.student_id as string, v]));
     const members: TeamMemberSummary[] = [];
     const printCards: TeamPrintCard[] = [];
     for (const sid of orderedIds) {
@@ -345,10 +415,6 @@ export async function getStudentDetail(
       if (!ms) continue;
       const mv = verById.get(sid);
       const isCap = sid === captainId;
-      const [pp, lp] = await Promise.all([
-        sign("umang-photos", ms.passport_photo_path as string),
-        sign("umang-verification", (mv?.live_photo_path as string) ?? null),
-      ]);
       members.push({
         enrollmentId: ms.enrollment_id as string,
         fullName: ms.full_name as string,
@@ -368,14 +434,18 @@ export async function getStudentDetail(
         gameLine:
           ref.gameName +
           (ref.eventName ? ` — ${ref.eventName}` : "") +
-          (isCap ? " (Captain)" : ""),
+          (isCap && !suppressesCaptainLabel(ref.gameSlug) ? " (Captain)" : ""),
         teamRegistrationId: ref.teamRegistrationId,
-        passportUrl: pp,
-        livePhotoUrl: lp,
+        passportUrl: signed(photoUrls, ms.passport_photo_path as string),
+        livePhotoUrl: signed(
+          verUrls,
+          (mv?.live_photo_path as string) ?? null,
+        ),
       });
     }
     captainTeams.push({
       gameName: ref.gameName,
+      gameSlug: ref.gameSlug,
       eventName: ref.eventName,
       teamRegistrationId: ref.teamRegistrationId,
       teamName: ref.teamName,
@@ -396,8 +466,12 @@ export async function getStudentDetail(
     entries,
     status: (ver?.status as string) || "pending",
     verifiedAt: (ver?.verified_at as string) ?? null,
-    docs: { passport, idCard, slip },
-    livePhoto,
+    docs: {
+      passport: signed(photoUrls, s.passport_photo_path as string),
+      idCard: signed(docUrls, s.id_card_path as string),
+      slip: signed(docUrls, s.slip_path as string),
+    },
+    livePhoto: signed(verUrls, (ver?.live_photo_path as string) ?? null),
     captainTeams,
   };
 }
@@ -443,16 +517,22 @@ export async function getFullList(): Promise<FullListRow[] | null> {
   );
   const collegeName = new Map(COLLEGES.map((c) => [c.id, c.name]));
 
+  // Every passport photo signed in batch calls (this used to await one
+  // signing request per registration row — hundreds of sequential
+  // storage calls on a full list).
+  const photoUrls = await signMany(
+    db,
+    "umang-photos",
+    (studentsRes.data ?? []).map((s) => s.passport_photo_path as string),
+  );
+
   const rows: FullListRow[] = [];
   for (const r of regsRes.data) {
     const s = studentById.get(r.student_id as string);
     if (!s) continue;
     const team = r.team_id ? teamById.get(r.team_id as string) : undefined;
-    let photoUrl: string | null = null;
-    const { data: signed } = await db.storage
-      .from("umang-photos")
-      .createSignedUrl(s.passport_photo_path as string, 60 * 60);
-    photoUrl = signed?.signedUrl ?? null;
+    const photoUrl =
+      photoUrls.get(s.passport_photo_path as string) ?? null;
     rows.push({
       enrollmentId: s.enrollment_id as string,
       fullName: s.full_name as string,
