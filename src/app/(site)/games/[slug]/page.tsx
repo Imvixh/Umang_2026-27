@@ -121,15 +121,26 @@ export default async function GamePage({
           <div className="rulebook">
             <div className="rb-ic">PDF</div>
             <div style={{ flex: "1 1 320px" }}>
-              <h3>{game.name} Rule Book &mdash; Umang 2026&ndash;27</h3>
+              <h3>
+                {game.rulebookLabel
+                  ? `${game.rulebookLabel} — Umang 2026–27`
+                  : `${game.name} Rule Book — Umang 2026–27`}
+              </h3>
               <p>
-                The official rule book for {game.name} from the organising
-                committee — match rules, squad rules, points and conduct.
-                Read it before you register; the same rules apply to all six
-                colleges.
+                {game.rulebookLabel
+                  ? `The official rule book and fixtures for ${game.name} from the organising committee — match rules, squad rules, points, conduct and the fixture list, all in one document. Read it before you register; the same rules apply to all six colleges.`
+                  : `The official rule book for ${game.name} from the organising committee — match rules, squad rules, points and conduct. Read it before you register; the same rules apply to all six colleges.`}
               </p>
             </div>
-            <RuleBookButtons gameName={game.name} pdf={game.rulebook} />
+            <RuleBookButtons
+              gameName={game.name}
+              pdf={game.rulebook}
+              openLabel={
+                game.rulebookLabel
+                  ? `Open ${game.rulebookLabel}`
+                  : undefined
+              }
+            />
           </div>
           {game.fixture && (
             <div className="rulebook" style={{ marginTop: 16 }}>

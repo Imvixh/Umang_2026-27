@@ -352,7 +352,7 @@
    "regType": "team",
    "limit": 3,
    "rulebook": "/rulebooks/carrom-rule-book-and-fixtures.pdf",
-   "fixture": "/rulebooks/carrom-rule-book-and-fixtures.pdf",
+   "rulebookLabel": "Carrom Rule Book / Fixtures",
    "coordinator": {
     "name": "Vishal Kumar",
     "branch": "CSE",
