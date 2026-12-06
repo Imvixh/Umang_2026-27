@@ -152,6 +152,40 @@ export async function searchStudent(enrollmentId: string) {
   return data?.id ?? null;
 }
 
+export interface TeamMemberSummary {
+  enrollmentId: string;
+  fullName: string;
+  status: string;
+  hasLivePhoto: boolean;
+  isCaptain: boolean;
+}
+
+/** Everything needed to render one student's ID card in the team print. */
+export interface TeamPrintCard {
+  enrollmentId: string;
+  fullName: string;
+  collegeId: number;
+  rollNumber: string;
+  registrationNumber: string;
+  email: string;
+  mobile: string;
+  status: string;
+  gameLine: string;
+  teamRegistrationId: string | null;
+  passportUrl: string | null;
+  livePhotoUrl: string | null;
+}
+
+/** A team this student captains — member list + printable cards. */
+export interface CaptainTeam {
+  gameName: string;
+  eventName: string | null;
+  teamRegistrationId: string | null;
+  teamName: string | null;
+  members: TeamMemberSummary[];
+  printCards: TeamPrintCard[];
+}
+
 export interface StudentDetail {
   id: string;
   enrollmentId: string;
@@ -173,6 +207,7 @@ export interface StudentDetail {
   verifiedAt: string | null;
   docs: { passport: string | null; idCard: string | null; slip: string | null };
   livePhoto: string | null;
+  captainTeams: CaptainTeam[];
 }
 
 export async function getStudentDetail(
@@ -207,11 +242,19 @@ export async function getStudentDetail(
   );
 
   const entries: StudentDetail["entries"] = [];
+  const captainTeamRefs: {
+    teamId: string;
+    gameName: string;
+    eventName: string | null;
+    teamRegistrationId: string | null;
+    teamName: string | null;
+  }[] = [];
   for (const r of regsRes.data ?? []) {
     let teamRegistrationId: string | null = null;
     let teamName: string | null = null;
     let eventName: string | null = null;
     let isCaptain = false;
+    const g = gameById.get(r.game_id as string);
     if (r.team_id) {
       const { data: team } = await db
         .from("teams")
@@ -223,9 +266,17 @@ export async function getStudentDetail(
         teamName = team.team_name as string;
         eventName = (team.event_name as string) ?? null;
         isCaptain = team.captain_id === s.id;
+        if (isCaptain) {
+          captainTeamRefs.push({
+            teamId: r.team_id as string,
+            gameName: g?.name || "",
+            eventName,
+            teamRegistrationId,
+            teamName,
+          });
+        }
       }
     }
-    const g = gameById.get(r.game_id as string);
     entries.push({
       gameName: g?.name || "",
       gameSlug: g?.slug || "",
@@ -252,6 +303,87 @@ export async function getStudentDetail(
     sign("umang-verification", (ver?.live_photo_path as string) ?? null),
   ]);
 
+  // Teams this student captains (user rule, 2026-12-06): the captain's
+  // detail page also carries his whole team for that game — member list
+  // (name, Enrollment ID, verified status, live-photo presence) plus a
+  // printable ID card per student, so the desk can verify members one by
+  // one and print the entire team in a single print job.
+  const captainTeams: CaptainTeam[] = [];
+  for (const ref of captainTeamRefs) {
+    const { data: teamRow } = await db
+      .from("teams")
+      .select("captain_id")
+      .eq("id", ref.teamId)
+      .maybeSingle();
+    if (!teamRow) continue;
+    const captainId = teamRow.captain_id as string;
+    const { data: memberRows } = await db
+      .from("team_members")
+      .select("student_id")
+      .eq("team_id", ref.teamId);
+    const memberIds = ((memberRows ?? []) as { student_id: string }[])
+      .map((m) => m.student_id)
+      .filter((id) => id !== captainId);
+    const orderedIds = [captainId, ...memberIds];
+    const [memberStudentsRes, memberVersRes] = await Promise.all([
+      db.from("students").select("*").in("id", orderedIds),
+      db
+        .from("verifications")
+        .select("student_id, status, live_photo_path")
+        .in("student_id", orderedIds),
+    ]);
+    const studentById = new Map(
+      (memberStudentsRes.data ?? []).map((x) => [x.id as string, x]),
+    );
+    const verById = new Map(
+      (memberVersRes.data ?? []).map((v) => [v.student_id as string, v]),
+    );
+    const members: TeamMemberSummary[] = [];
+    const printCards: TeamPrintCard[] = [];
+    for (const sid of orderedIds) {
+      const ms = studentById.get(sid);
+      if (!ms) continue;
+      const mv = verById.get(sid);
+      const isCap = sid === captainId;
+      const [pp, lp] = await Promise.all([
+        sign("umang-photos", ms.passport_photo_path as string),
+        sign("umang-verification", (mv?.live_photo_path as string) ?? null),
+      ]);
+      members.push({
+        enrollmentId: ms.enrollment_id as string,
+        fullName: ms.full_name as string,
+        status: (mv?.status as string) || "pending",
+        hasLivePhoto: Boolean(mv?.live_photo_path),
+        isCaptain: isCap,
+      });
+      printCards.push({
+        enrollmentId: ms.enrollment_id as string,
+        fullName: ms.full_name as string,
+        collegeId: ms.college_id as number,
+        rollNumber: ms.roll_number as string,
+        registrationNumber: ms.registration_number as string,
+        email: ms.email as string,
+        mobile: ms.mobile as string,
+        status: (mv?.status as string) || "pending",
+        gameLine:
+          ref.gameName +
+          (ref.eventName ? ` — ${ref.eventName}` : "") +
+          (isCap ? " (Captain)" : ""),
+        teamRegistrationId: ref.teamRegistrationId,
+        passportUrl: pp,
+        livePhotoUrl: lp,
+      });
+    }
+    captainTeams.push({
+      gameName: ref.gameName,
+      eventName: ref.eventName,
+      teamRegistrationId: ref.teamRegistrationId,
+      teamName: ref.teamName,
+      members,
+      printCards,
+    });
+  }
+
   return {
     id: s.id as string,
     enrollmentId: s.enrollment_id as string,
@@ -266,6 +398,7 @@ export async function getStudentDetail(
     verifiedAt: (ver?.verified_at as string) ?? null,
     docs: { passport, idCard, slip },
     livePhoto,
+    captainTeams,
   };
 }
 

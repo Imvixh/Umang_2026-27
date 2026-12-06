@@ -128,10 +128,37 @@ table.adm-table img { width: 44px; height: 54px; object-fit: cover; border-radiu
 
 .adm-video { width: 100%; max-width: 420px; border-radius: 10px; background: #000; }
 
-/* Print: ONLY the ID card */
+/* Participant declaration printed below every ID card (organiser's
+   verbatim wording, docs/id-card-disclaimer.md). Print-only: the desk
+   screen keeps showing just the card, the declaration joins at print. */
+.uid-disclaimer { display: none; }
+#team-print-area { display: none; }
+
+/* Print: the ID card + the declaration below it. In team mode
+   (.pt-team) the single-card area is swapped for the team area —
+   one page per student, card on top, declaration below. */
 @media print {
   body * { visibility: hidden; }
   #print-area, #print-area * { visibility: visible; }
   #print-area { position: absolute; left: 0; top: 0; width: 100%; }
   .uid-card { border: 2px solid #000; }
+  .uid-disclaimer {
+    display: block; max-width: 560px; margin: 20px auto 0;
+    font-size: 0.78rem; line-height: 1.55; color: #000;
+  }
+  .uid-disclaimer ol { margin: 0; padding-left: 18px; }
+  .uid-disclaimer li { margin-bottom: 4px; text-align: justify; }
+  .uid-disclaimer .consent { margin: 12px 0 0; text-align: justify; }
+  .uid-disclaimer .sign-row {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 24px; margin-top: 26px;
+  }
+  .uid-disclaimer .foot { margin-top: 26px; text-align: center; font-weight: 700; line-height: 1.5; }
+  .pt-team #print-area { display: none; }
+  .pt-team #team-print-area {
+    display: block; position: absolute; left: 0; top: 0; width: 100%;
+  }
+  .pt-team #team-print-area, .pt-team #team-print-area * { visibility: visible; }
+  .team-print-page { page-break-after: always; break-after: page; }
+  .team-print-page:last-child { page-break-after: auto; break-after: auto; }
 }

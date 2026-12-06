@@ -86,10 +86,17 @@ for the admin side.
 - A "Print" button prints ONE page: the ID card (both photos) + the
   student's full details (name, email ID, phone number, college,
   Enrollment ID).
-- At the bottom of the printed page: 2–3 disclaimer sentences.
-  WORDING NOT DECIDED YET — placeholder lines for now, Vishal will
-  finalise them later.
-- After printing, the student is marked "Verified" in the list.
+- Below the ID card on the printed page: the participant declaration —
+  11 numbered conditions + consent paragraph, with a blank
+  "Date: ___" line (filled by hand), "Place: Government Engineering
+  College Bhojpur", a Signature line on the RIGHT side, and the footer
+  "UMANG 2026–27 Organising Committee / Government Engineering College
+  Bhojpur / Patna Division, Bihar". WORDING FINAL — dictated verbatim
+  by Vishal on 2026-12-06 and stored in docs/id-card-disclaimer.md;
+  it prints below EVERY ID card (single print and every team-print
+  page). Do not reword it.
+- "Mark as Verified" stays a separate action — printing alone never
+  marks a student verified.
 
 ## 7. (Reserved — verified list / counts update on the dashboard
   as verification proceeds on fest day.)
@@ -122,10 +129,26 @@ for the admin side.
 9. Admin clicks "Capture Live Photo" → webcam preview opens → Capture →
    the live photo attaches into the ID card's live-photo slot, beside
    the passport photo. (Retake if needed.)
-10. Admin clicks "Print" → one page prints: the ID card (both photos) +
-    full details (name, email ID, phone number, college, Enrollment ID)
-    + the disclaimer lines at the bottom of the page.
-11. The student is marked "Verified"; admin moves to the next student.
+10. Admin clicks "Print" → one page prints: the ID card (both photos,
+    with all details on the card) + the 11-point declaration below it
+    (docs/id-card-disclaimer.md) with Date / Place / Signature lines —
+    the student signs the printed sheet at the desk.
+11. The student is marked "Verified" via the separate "Mark as
+    Verified" button; admin moves to the next student.
+
+### Flow A2 — Team verification from the captain (2026-12-06)
+1. A team captain arrives with his Enrollment ID. Admin searches it —
+   the captain's detail page opens as in Flow A, and additionally
+   shows his TEAM for that game: every member he registered, with
+   name, Enrollment ID, verified status and live-photo status.
+2. Admin opens each member from the team list (their own detail page)
+   and verifies them one by one — documents, "Mark as Verified",
+   live photo capture — exactly like an individual student. Searching
+   any single member's Enrollment ID directly also keeps working.
+3. Back on the captain's page, "Print Team ID Cards" prints the whole
+   team (captain + every member) in ONE print job — one page per
+   student, ID card on top + the declaration below. Team print stays
+   blocked until EVERY student being printed has a live photo.
 
 ### Flow B — Full list download (after registration closes)
 - Registration will close around 12–13 December 2026. On the 13th,
@@ -149,11 +172,23 @@ for the admin side.
 
 ## Open items (only Vishal can decide)
 - [ ] Confirm the 3 remaining college codes: KMR, SSR, CHN.
-- [ ] Final wording of the 2–3 disclaimer sentences on the printed page.
+- [x] DECIDED (2026-12-06): the printed declaration below the ID card —
+      11 points verbatim, stored in docs/id-card-disclaimer.md.
 - [ ] Admin login credentials + TOTP setup — at real-build time.
 - [x] CONFIRMED (2026-12-05): Bhojpur removal is for registration/admin
       only; the homepage keeps Bhojpur as Host College. Reason: Bhojpur
       will represent its team directly — it does not need registration.
+
+## 10. Updates (2026-12-06, user-dictated)
+- **Member emails:** after a team-game registration, EVERY participant
+  (captain + all members) receives the standard Enrollment ID email at
+  their own email address with their OWN Enrollment ID; the captain's
+  mail additionally carries the team Registration ID + full team list.
+  A mail failure never fails the registration.
+- **Team verification from the captain:** see Flow A2 above. The
+  individual path (search any one member's Enrollment ID) is unchanged.
+- **Printed declaration:** the 11-point declaration
+  (docs/id-card-disclaimer.md) prints below every ID card.
 
 ## Status
 - 2026-12-05: First design version of the admin panel is being built in
