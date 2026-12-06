@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { markGateLoggedIn } from "@/lib/gate-local";
 
 export interface CollegeSessionInfo {
   id: number;
@@ -72,6 +73,10 @@ export default function CollegeLoginCard({
         setError(data.error || "Login failed. Please try again.");
         return;
       }
+      // Remember the login locally (same remember semantics as the
+      // cookies) so the game-page guard can open instantly on the
+      // next navigation instead of waiting on a network check.
+      markGateLoggedIn(minimal ? remember : true);
       if (data.organiser) {
         onLogin({ type: "organiser", username: data.username || "UMANGADMIN" });
         return;

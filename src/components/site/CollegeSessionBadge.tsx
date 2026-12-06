@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { clearGateLocal } from "@/lib/gate-local";
 import type { CollegeSessionInfo } from "./CollegeLoginCard";
 
 /**
@@ -41,6 +42,10 @@ export default function CollegeSessionBadge() {
 
   async function logout() {
     setBusy(true);
+    // Drop the guard's local login signal first, so the gate is
+    // closed again from this moment (the server sign-out below
+    // clears the actual session cookies).
+    clearGateLocal();
     try {
       await fetch("/api/college-logout", { method: "POST" });
     } catch {
