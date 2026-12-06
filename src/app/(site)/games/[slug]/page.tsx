@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GAMES, DISCLAIMER_TEXT, gameBySlug } from "@/data/content";
 import RegistrationForm from "@/components/site/RegistrationForm";
+import GamePageGuard from "@/components/site/GamePageGuard";
 import {
   GameHeroCtas,
   RuleBookButtons,
@@ -22,6 +23,7 @@ export default async function GamePage({
 
   return (
     <div>
+      <GamePageGuard />
       <div className="gp-hero">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="bg" src={game.heroImg ?? game.img} alt={game.name} />

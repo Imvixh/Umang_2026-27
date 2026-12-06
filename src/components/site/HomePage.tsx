@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GAMES, SHOWCASE_COLLEGES } from "@/data/content";
+import HomeGateModal from "./HomeGateModal";
+import type { GateSessionInfo } from "./CollegeLoginCard";
 
 const HERO_CAPS = [
   "Team Umang — GEC Bhojpur",
@@ -233,6 +236,85 @@ export default function HomePage() {
   }, []);
 
   const idCardRef = useTilt<HTMLDivElement>(7);
+
+  // ── College login gate (user's final flow, 2026-12-06) ──────────
+  // A logged-out visitor tapping a game card must NOT be taken
+  // inside the game page: the homepage stays in place, blurs, and
+  // the small login popup opens right here. After sign-in the popup
+  // disappears, the visitor stays on the homepage, and every game
+  // card then navigates directly. When registration is closed there
+  // is no gate at all — cards navigate normally and the game page's
+  // "Registration Closed" notice stays in charge.
+  const router = useRouter();
+  const [gateChecked, setGateChecked] = useState(false);
+  const [gateLoggedIn, setGateLoggedIn] = useState(false);
+  const [regClosed, setRegClosed] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([
+      fetch("/api/registration-status", { cache: "no-store" })
+        .then((r) => r.json())
+        .catch(() => ({})),
+      fetch("/api/college-session", { cache: "no-store" })
+        .then((r) => r.json())
+        .catch(() => ({})),
+    ]).then(([status, session]) => {
+      if (!alive) return;
+      const closed = Boolean(status && status.open === false);
+      const loggedIn = Boolean(session?.college || session?.organiser);
+      setRegClosed(closed);
+      setGateLoggedIn(loggedIn);
+      setGateChecked(true);
+      // Auto-open signal: the game-page guard bounces a logged-out
+      // direct-URL visitor back here with /?login=1 (and a
+      // sessionStorage flag as backup). Consume it once, then clean
+      // the URL so a refresh does not reopen the popup.
+      let signal = false;
+      try {
+        if (sessionStorage.getItem("umang-login") === "1") {
+          signal = true;
+          sessionStorage.removeItem("umang-login");
+        }
+      } catch {
+        // Storage may be unavailable; the query param still works.
+      }
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("login") === "1") {
+        signal = true;
+        url.searchParams.delete("login");
+        window.history.replaceState(
+          null,
+          "",
+          url.pathname + url.search + url.hash,
+        );
+      }
+      if (signal && !closed && !loggedIn) setLoginOpen(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const onGameCardClick = (e: React.MouseEvent) => {
+    if (gateChecked && !gateLoggedIn && !regClosed) {
+      e.preventDefault();
+      setLoginOpen(true);
+    }
+  };
+
+  const onGateLogin = (_session: GateSessionInfo) => {
+    // The login API has set the session cookie. Stay on the
+    // homepage: flip local state so the cards navigate directly
+    // from this moment, refresh the route so server-rendered parts
+    // re-check the session, and nudge the header badge — it
+    // re-reads the session on window focus by design.
+    setGateLoggedIn(true);
+    setLoginOpen(false);
+    router.refresh();
+    window.dispatchEvent(new Event("focus"));
+  };
 
   return (
     <div id="homeContent">
@@ -559,6 +641,7 @@ export default function HomePage() {
                 className="game-row"
                 aria-label={`Open the ${g.name} page`}
                 style={{ textDecoration: "none", color: "inherit" }}
+                onClick={onGameCardClick}
               >
                 <div className="game-num">
                   <span className="no">{g.no}</span>
@@ -781,6 +864,16 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* COLLEGE LOGIN POPUP — opens over the blurred homepage when
+          a logged-out visitor taps a game card (see gate state
+          above); also auto-opens after the game-page guard bounces
+          a direct-URL visitor back here. */}
+      <HomeGateModal
+        open={loginOpen}
+        onClose={() => setLoginOpen(false)}
+        onLogin={onGateLogin}
+      />
     </div>
   );
 }

@@ -163,3 +163,59 @@
 .college-badge-btn:hover {
   background: rgba(255, 194, 28, 0.14);
 }
+
+/* Gate overlay (user's final flow, 2026-12-06): the college login
+   popup lives on the HOMEPAGE — a logged-out visitor tapping a game
+   card stays on the homepage, which blurs behind this full-viewport
+   layer (header included) while the login sits in a small modal
+   card in the EXACT centre of the screen — only the
+   Username-or-Email field, the Password field, a "Remember me"
+   tick (default on) and a "Sign In" button, nothing else. Rendered
+   by HomeGateModal. Game pages reuse the bare .gate-overlay layer
+   (no card) as the direct-URL guard cover in GamePageGuard while
+   the session is checked / the redirect to the homepage runs. */
+.gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(4, 9, 20, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+.gate-modal {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+}
+.gate-modal .college-login {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+/* Popup look: the two fields stack in one column inside the modal
+   (the inline fallback card in the form section keeps two columns). */
+.gate-modal .college-login .f-grid {
+  grid-template-columns: 1fr;
+}
+/* "Remember me" tick row in the gate popup — the only element
+   between the password field and the Sign In button. */
+.gate-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  user-select: none;
+}
+.gate-remember input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
