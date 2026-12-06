@@ -59,7 +59,7 @@ export default async function AdminDashboard() {
               <div className="l">Total Students</div>
             </div>
             <div className="adm-stat">
-              <div className="n">{data.collegesParticipated} / 5</div>
+              <div className="n">{data.collegesParticipated} / {COLLEGES.length}</div>
               <div className="l">Colleges Participated</div>
             </div>
             <div className="adm-stat">

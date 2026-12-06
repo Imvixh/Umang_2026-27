@@ -350,7 +350,16 @@
     "/design/img-38.jpg"
    ],
    "regType": "team",
-   "limit": 3
+   "limit": 3,
+   "rulebook": "/rulebooks/carrom-rule-book-and-fixtures.pdf",
+   "fixture": "/rulebooks/carrom-rule-book-and-fixtures.pdf",
+   "coordinator": {
+    "name": "Vishal Kumar",
+    "branch": "CSE",
+    "phone": "9102199639",
+    "photo": "/developer/vishal-kumar.png",
+    "pos": "center"
+   }
   },
   {
    "slug": "chess",
@@ -415,5 +424,6 @@
     "photo": "/games/culture-arts/coordinator-tejaswi-singh.jpg"
    }
   }
- ]
+ ],
+ "team": []
 }

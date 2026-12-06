@@ -136,6 +136,7 @@ export default function SiteChrome({
             <Link href="/#about">About</Link>
             <Link href="/#colleges">Colleges</Link>
             <Link href="/#games">Games</Link>
+            <Link href="/our-team">Our Team</Link>
             <Link href="/#register">How to Register</Link>
             <Link className="cta" href="/#games">
               Registration Open

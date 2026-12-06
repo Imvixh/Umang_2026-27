@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { missingServerKeys } from "@/lib/config";
 import { collegeById } from "@/lib/colleges";
-import { gameBySlug } from "@/data/content";
+import { gameBySlug, CULTURE_EVENT_LIMITS } from "@/data/content";
 import { sendRegistrationEmails } from "@/lib/email";
 
 export const runtime = "nodejs";
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   if (!game) return bad("Unknown game.");
   const college = collegeById(Number(meta.collegeId));
   if (!college)
-    return bad("Please select one of the five participating colleges.");
+    return bad("Please select one of the six participating colleges.");
 
   const isTeamLike = game.regType === "team" || game.regType === "group";
   const people = meta.people || [];
@@ -112,6 +112,61 @@ export async function POST(req: Request) {
       "Registration for this game is not open yet. Please try again later.",
       503,
     );
+  }
+
+  // Culture & Arts seat limits (organiser's rule, user-confirmed
+  // 2026-12-06): each college may field only a fixed number of
+  // participants in each event (see CULTURE_EVENT_LIMITS in
+  // src/data/content.ts; "Others" has no limit and skips this check).
+  // The chosen event is stored on the team row (teams.event_name,
+  // migration 20261205000003); a team's participants are its captain
+  // plus its team_members, and a participant belongs to a college via
+  // students.college_id. Count = this college's participants already
+  // registered for THIS game + THIS event; the new form is rejected
+  // when it would take the college over the event limit.
+  if (game.regType === "group" && meta.event) {
+    const seatLimit = CULTURE_EVENT_LIMITS[meta.event];
+    if (seatLimit !== undefined) {
+      const { data: eventTeams } = await db
+        .from("teams")
+        .select("id, captain_id")
+        .eq("game_id", gameRow.id)
+        .eq("event_name", meta.event);
+      const teams = (eventTeams ?? []) as {
+        id: string;
+        captain_id: string;
+      }[];
+      let seatsTaken = 0;
+      if (teams.length > 0) {
+        const { data: memberRows } = await db
+          .from("team_members")
+          .select("student_id")
+          .in(
+            "team_id",
+            teams.map((t) => t.id),
+          );
+        const participantIds = [
+          ...new Set([
+            ...teams.map((t) => t.captain_id),
+            ...((memberRows ?? []) as { student_id: string }[]).map(
+              (m) => m.student_id,
+            ),
+          ]),
+        ];
+        const { count } = await db
+          .from("students")
+          .select("id", { count: "exact", head: true })
+          .eq("college_id", college.id)
+          .in("id", participantIds);
+        seatsTaken = count ?? 0;
+      }
+      if (seatsTaken + people.length > seatLimit) {
+        return bad(
+          `All seats for ${meta.event} from your college are filled — only ${seatLimit} participants per college are allowed in this event. Please contact the Culture & Arts coordinator.`,
+          409,
+        );
+      }
+    }
   }
 
   // Identity rule (organiser's rule, 2026-12-05, revised in the same call):

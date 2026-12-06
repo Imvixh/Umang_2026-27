@@ -58,6 +58,15 @@ export const GAMES: Game[] = (content.games as GameContent[]).map((g, i) => ({
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);
 
+export interface TeamMember {
+  name: string;
+  photo: string;
+  role?: string;
+  pos?: string; // object-position that centres the face in the round photo
+}
+
+export const TEAM: TeamMember[] = (content.team ?? []) as TeamMember[];
+
 export const SHOWCASE_COLLEGES = content.colleges as {
   name: string;
   img: string;
@@ -80,6 +89,26 @@ export const CULTURE_EVENTS = [
   "Quiz",
   "Others",
 ];
+
+// Culture & Arts seat limits: maximum participants PER COLLEGE in each
+// event (organiser's rule, user-confirmed 2026-12-06 — 28 per college
+// across the 12 limited events). Keys must match the CULTURE_EVENTS
+// option strings exactly. "Others" is intentionally absent = no limit.
+// Enforced server-side in src/app/api/register/route.ts.
+export const CULTURE_EVENT_LIMITS: Record<string, number> = {
+  Singing: 2,
+  "Dumb Charades": 4,
+  Debate: 2,
+  "Group Debate": 2,
+  "Story Writing (Hindi)": 2,
+  "Story Writing (English)": 2,
+  "Essay Writing (Hindi)": 2,
+  "Essay Writing (English)": 2,
+  Painting: 2,
+  "Poster Making": 2,
+  Extempore: 2,
+  Quiz: 4,
+};
 
 export const DISCLAIMER_TEXT =
   "Everything mentioned here, including the rule book and all other details, is subject to change. Rules or details may change according to the situation or at the time of the game, and the decision of the organisers at the time of the game will be final.";

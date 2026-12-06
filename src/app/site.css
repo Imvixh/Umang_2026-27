@@ -379,6 +379,17 @@ nav.main a.cta:hover{background:var(--red-dark)}
 .shc-contact:last-child{margin-bottom:0}
 @media(max-width:700px){.coord-cards{gap:10px}.shc-photo{padding:12px 6px}.shc-photo img{width:108px;height:108px;border-width:2px}.shc-body{padding:10px 10px 12px}.shc-body h3{font-size:.82rem}.shc-name{font-size:.8rem}.shc-contact{font-size:.7rem}}
 
+/* ---------- our team page : members grid ---------- */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.team-card{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;text-align:center}
+.team-photo{background:var(--paper-2);border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:center;padding:18px 10px 14px}
+.team-photo img{width:168px;height:168px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 10px 24px rgba(0,0,0,.4);display:block;background:var(--paper-2)}
+.team-body{padding:12px 14px 16px}
+.team-name{margin:0;font-size:1rem;font-weight:700;color:#fff}
+.team-role{margin:4px 0 0;font-size:.85rem;color:var(--gold)}
+.team-empty{color:var(--ink-soft);font-size:1rem;text-align:center;padding:26px 10px;border:1px dashed #3d547e;background:var(--paper-2)}
+@media(max-width:700px){.team-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.team-photo img{width:118px;height:118px;border-width:2px}.team-name{font-size:.9rem}.team-role{font-size:.78rem}}
+
 /* ---------- footer ---------- */
 footer{background:#040914;color:#93a7c6;padding:52px 0 0;border-top:1px solid var(--line)}
 .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:34px;padding-bottom:36px}

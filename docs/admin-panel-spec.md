@@ -21,7 +21,7 @@ for the admin side.
 - College codes given by Vishal: Buxar = **BUX**, Bakhtiyarpur = **BKT**.
 - Sample codes used in the design for the other colleges
   (PENDING Vishal's confirmation): Kaimur = KMR, Sasaram = SSR,
-  Chandi = CHN. (No Bhojpur code — see the correction below.)
+  Chandi = CHN. Bhojpur = **BHP** (added 2026-12-06 — see 2B below).
 
 ## 2A. CORRECTION — Bhojpur does NOT participate (2026-12-05)
 - Government Engineering College, Bhojpur is the HOST college. Its
@@ -34,6 +34,17 @@ for the admin side.
   Host card, "Organised by GEC Bhojpur", ID card header) — that is
   showcase, not registration.
 
+## 2B. REVERSAL — Bhojpur DOES participate (2026-12-06, supersedes 2A)
+- The user reversed 2A the next day and called it his own mistake:
+  GEC Bhojpur students now register through the portal for ALL games,
+  like the other five colleges. Bhojpur remains the host (homepage
+  Host card/badge unchanged).
+- Bhojpur is back in every registration form's college dropdown, the
+  admin dashboard shows 6 college cards, and its Enrollment ID prefix
+  is **BHP** (BHP-10001, ...). The enrollment counter row is created
+  automatically by next_enrollment_number() on first use (migration
+  20261206000007 pre-creates it, idempotent).
+
 ## 3. Dashboard (overview at a glance)
 - Design: SIMPLE, mostly black & white. The admin page is a working tool
   that only the admin sees — no fancy/premium styling.
@@ -41,8 +52,8 @@ for the admin side.
   are easy to tell apart.
 - From the dashboard alone it must be clear:
   - Total registered students
-  - How many colleges have participated (of 5 — Bhojpur is host, not
-    a participant)
+  - How many colleges have participated (of 6 — Bhojpur is the host
+    AND a participant since 2026-12-06)
   - Per-college registration counts (each college card)
   - Per-game participation — how many participants/teams in Cricket,
     how many in Kabaddi, and so on for all 9 games
@@ -128,8 +139,8 @@ for the admin side.
 
 ### Flow C — Dashboard at a glance
 - Top row: big-number stat cards — Total Students, Colleges Participated
-  (of 5), Total Teams, Total Games.
-- Middle: one card per participating college (5), each with its own
+  (of 6), Total Teams, Total Games.
+- Middle: one card per participating college (6), each with its own
   colour — registered students + teams from that college. Clicking a
   card goes to Flow A, step 3.
 - Below: one row/card per game (9) — teams + participants in that game.
