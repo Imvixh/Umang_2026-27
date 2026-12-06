@@ -99,6 +99,25 @@ function IdCardView({
   );
 }
 
+/** Print-only page header (layout locked by the organiser from the
+ *  dummy preview, 2026-12-06): Umang logo left, "Umang 2026–27
+ *  Registration / Organised by GEC Bhojpur" centre, college logo right.
+ *  Hidden on screen; admin.css shows it only in the print output. */
+function PrintHead() {
+  return (
+    <div className="print-head" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="ph-logo" src="/umang-logo.jpg" alt="" />
+      <div className="ph-ttl">
+        <div className="ph-a">Umang 2026–27 Registration</div>
+        <div className="ph-b">Organised by GEC Bhojpur</div>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="ph-clogo" src="/college-logo.jpg" alt="" />
+    </div>
+  );
+}
+
 /** The participant declaration printed BELOW every ID card — wording
  *  dictated verbatim by the organiser (2026-12-06), stored in
  *  docs/id-card-disclaimer.md. Do not reword. Print-only on screen. */
@@ -425,6 +444,7 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
       <div className="adm-card">
         <h2>Umang ID Card</h2>
         <div id="print-area">
+          <PrintHead />
           <IdCardView
             fullName={detail.fullName}
             collegeName={college?.name}
@@ -494,6 +514,7 @@ export default function StudentDesk({ detail }: { detail: StudentDetail }) {
               className="team-print-page"
               key={`${card.enrollmentId}-${card.gameLine}`}
             >
+              <PrintHead />
               <IdCardView
                 fullName={card.fullName}
                 collegeName={collegeById(card.collegeId)?.name}

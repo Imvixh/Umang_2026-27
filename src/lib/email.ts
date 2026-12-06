@@ -15,6 +15,12 @@ const SMTP_USER = (process.env.SMTP_USER || "").trim();
 // in .env.local / Vercel env, login works the same.
 const SMTP_PASS = (process.env.SMTP_PASS || "").replace(/\s+/g, "");
 const FROM_NAME = "Umang 2026-27 — GEC Bhojpur";
+// Public origin used for the logo images in the mail footer (mail clients
+// can only load hosted images). Override with NEXT_PUBLIC_SITE_URL if the
+// site's address ever changes.
+const SITE_ORIGIN = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://gec-bhojpur-umang26-27.vercel.app"
+).replace(/\/$/, "");
 
 export const emailConfigured = () => Boolean(SMTP_USER && SMTP_PASS);
 
@@ -96,9 +102,21 @@ function mailHtml(opts: {
         <li>Team captains: bring your college's original team list.</li>
       </ul>
       <p style="margin:16px 0 0;font-size:13px;color:#555;">Please keep this email safe. We look forward to seeing you at GEC Bhojpur.<br/>— Team Umang 2026-27, GEC Bhojpur</p>
-      <div style="margin:18px 0 0;padding-top:12px;border-top:1px solid #e3e3e3;text-align:center;">
-        <div style="font-size:13px;color:#555;">Umang 2026-27 &middot; Patna Division Level</div>
-        <div style="font-size:17px;font-weight:bold;color:#0a1730;">Organised by GEC Bhojpur</div>
+      <div style="margin:18px 0 0;padding-top:12px;border-top:1px solid #e3e3e3;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+          <tr>
+            <td width="64" align="left" valign="middle">
+              <img src="${SITE_ORIGIN}/umang-logo.jpg" alt="Umang 2026-27" width="56" style="display:block;border:0;" />
+            </td>
+            <td align="center" valign="middle">
+              <div style="font-size:13px;color:#555;">Umang 2026-27 &middot; Patna Division Level</div>
+              <div style="font-size:17px;font-weight:bold;color:#0a1730;">Organised by GEC Bhojpur</div>
+            </td>
+            <td width="64" align="right" valign="middle">
+              <img src="${SITE_ORIGIN}/college-logo.jpg" alt="Government Engineering College, Bhojpur" width="52" height="52" style="display:block;border:0;border-radius:50%;" />
+            </td>
+          </tr>
+        </table>
       </div>
     </div>
   </div>`;

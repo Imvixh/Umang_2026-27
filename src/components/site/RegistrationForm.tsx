@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { COLLEGES } from "@/lib/colleges";
 import { CULTURE_EVENTS, type Game } from "@/data/content";
 import { compressImage } from "@/lib/compress-image";
@@ -116,6 +116,23 @@ export default function RegistrationForm({ game }: { game: Game }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState<SuccessData | null>(null);
+  // Admin Open/Close switch: when the dashboard toggle is OFF, the form
+  // swaps itself for a closed notice. The register API blocks closed
+  // submissions server-side too — this check is only the display half.
+  const [closed, setClosed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/registration-status", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { open?: boolean }) => {
+        if (alive && d && d.open === false) setClosed(true);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const updateLead = (patch: Partial<Person>) =>
     setLead((p) => ({ ...p, ...patch }));
@@ -228,6 +245,19 @@ export default function RegistrationForm({ game }: { game: Game }) {
             ))}
           </tbody>
         </table>
+      </div>
+    );
+  }
+
+  if (closed) {
+    return (
+      <div className="reg-closed" role="status">
+        <h3>Registration Closed</h3>
+        <p>
+          Online registration for {game.name} at Umang 2026–27 is currently
+          closed. For any help, please contact the {game.name} coordinator —
+          the contact details are on this page.
+        </p>
       </div>
     );
   }

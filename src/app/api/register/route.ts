@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { missingServerKeys } from "@/lib/config";
 import { collegeById } from "@/lib/colleges";
+import { getRegistrationOpen } from "@/lib/settings";
 import { gameBySlug, CULTURE_EVENT_LIMITS } from "@/data/content";
 import { sendRegistrationEmails } from "@/lib/email";
 
@@ -33,6 +34,15 @@ export async function POST(req: Request) {
   }
   const db = createAdminClient();
   if (!db) return bad("Registration is not open yet.", 503);
+
+  // Admin Open/Close switch (dashboard toggle). Fail-open inside the
+  // helper: only an explicit "closed" setting blocks a registration.
+  if (!(await getRegistrationOpen())) {
+    return bad(
+      "Registration is currently closed. Please contact the organising team for help.",
+      403,
+    );
+  }
 
   let form: FormData;
   try {

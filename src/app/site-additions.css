@@ -69,3 +69,18 @@
   color: #b91c1c;
   font-weight: 700;
 }
+
+.reg-closed {
+  background: #fdf6e0;
+  border: 1px solid #e7d27a;
+  color: #5f4b00;
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-top: 8px;
+}
+.reg-closed h3 {
+  margin: 0 0 8px;
+}
+.reg-closed p {
+  margin: 0;
+}

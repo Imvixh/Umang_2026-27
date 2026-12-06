@@ -2,9 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAdminEmail } from "@/lib/admin-guard";
 import { getDashboardData } from "@/lib/admin-data";
+import { getRegistrationOpenState } from "@/lib/settings";
 import { missingServerKeys, serverConfigured } from "@/lib/config";
 import { COLLEGES } from "@/lib/colleges";
-import { SearchBox, SignOutButton } from "@/components/admin/AdminWidgets";
+import {
+  RegistrationToggle,
+  SearchBox,
+  SignOutButton,
+} from "@/components/admin/AdminWidgets";
 import MfaSetup from "@/components/admin/MfaSetup";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +30,7 @@ export default async function AdminDashboard() {
   if (!admin) redirect("/admin/login");
 
   const data = await getDashboardData();
+  const registrationOpen = await getRegistrationOpenState();
 
   return (
     <div className="adm-wrap">
@@ -44,6 +50,8 @@ export default async function AdminDashboard() {
       </div>
 
       <SearchBox autoFocus />
+
+      <RegistrationToggle initialOpen={registrationOpen} />
 
       {!data ? (
         <div className="adm-error">

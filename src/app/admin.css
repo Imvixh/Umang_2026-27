@@ -132,28 +132,56 @@ table.adm-table img { width: 44px; height: 54px; object-fit: cover; border-radiu
    verbatim wording, docs/id-card-disclaimer.md). Print-only: the desk
    screen keeps showing just the card, the declaration joins at print. */
 .uid-disclaimer { display: none; }
+.print-head { display: none; }
 #team-print-area { display: none; }
 
-/* Print: the ID card + the declaration below it. In team mode
-   (.pt-team) the single-card area is swapped for the team area —
-   one page per student, card on top, declaration below. */
+/* Print layout (LOCKED by the organiser from the dummy preview,
+   2026-12-06): A4 with a 1-inch gap on the left, right and bottom; the
+   top gap carries the print header (Umang logo left, "Umang 2026–27
+   Registration / Organised by GEC Bhojpur" centre, college logo right).
+   Below it the ID card and the declaration, both stretched to the full
+   content width so the whole page is used, sized to fit ONE page.
+   In team mode (.pt-team) the single-card area is swapped for the team
+   area — one page per student, same layout on every page. */
 @media print {
+  @page { size: A4; margin: 10mm 25.4mm 25.4mm; }
   body * { visibility: hidden; }
   #print-area, #print-area * { visibility: visible; }
   #print-area { position: absolute; left: 0; top: 0; width: 100%; }
-  .uid-card { border: 2px solid #000; }
-  .uid-disclaimer {
-    display: block; max-width: 560px; margin: 20px auto 0;
-    font-size: 0.78rem; line-height: 1.55; color: #000;
+
+  .print-head {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 22mm; border-bottom: 0.5mm solid #000; padding-bottom: 1.5mm;
+    margin-bottom: 4mm;
   }
-  .uid-disclaimer ol { margin: 0; padding-left: 18px; }
-  .uid-disclaimer li { margin-bottom: 4px; text-align: justify; }
-  .uid-disclaimer .consent { margin: 12px 0 0; text-align: justify; }
+  .print-head .ph-logo { height: 15mm; }
+  .print-head .ph-clogo { width: 15mm; height: 15mm; border-radius: 50%; }
+  .print-head .ph-ttl { text-align: center; }
+  .print-head .ph-a { font-size: 17pt; font-weight: 800; }
+  .print-head .ph-b { font-size: 10.5pt; margin-top: 1mm; }
+
+  .uid-card { border: 2px solid #000; max-width: none; width: 100%; margin: 0; }
+  .uid-head { padding: 3mm 5mm; }
+  .uid-head .t { font-size: 12.5pt; }
+  .uid-body { padding: 3.5mm 5mm; }
+  .uid-body table { font-size: 10pt; }
+  .uid-body td { padding: 0.9mm 3mm 0.9mm 0; }
+  .uid-photo { width: 27mm; }
+  .uid-photo img, .uid-photo .ph { width: 27mm; height: 34mm; }
+  .uid-foot { padding: 2mm 5mm; font-size: 9pt; }
+
+  .uid-disclaimer {
+    display: block; max-width: none; margin: 4mm 0 0;
+    font-size: 9pt; line-height: 1.42; color: #000;
+  }
+  .uid-disclaimer ol { margin: 0; padding-left: 6mm; }
+  .uid-disclaimer li { margin-bottom: 0.6mm; text-align: justify; }
+  .uid-disclaimer .consent { margin: 2.5mm 0 0; text-align: justify; }
   .uid-disclaimer .sign-row {
     display: flex; justify-content: space-between; align-items: flex-end;
-    gap: 24px; margin-top: 26px;
+    gap: 24px; margin-top: 3mm;
   }
-  .uid-disclaimer .foot { margin-top: 26px; text-align: center; font-weight: 700; line-height: 1.5; }
+  .uid-disclaimer .foot { margin-top: 3.5mm; text-align: center; font-weight: 700; line-height: 1.5; }
   .pt-team #print-area { display: none; }
   .pt-team #team-print-area {
     display: block; position: absolute; left: 0; top: 0; width: 100%;
@@ -162,3 +190,12 @@ table.adm-table img { width: 44px; height: 54px; object-fit: cover; border-radiu
   .team-print-page { page-break-after: always; break-after: page; }
   .team-print-page:last-child { page-break-after: auto; break-after: auto; }
 }
+
+/* Registration open/close switch (dashboard) */
+.reg-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.reg-toggle h2 { margin-bottom: 6px; }
+.reg-toggle-sub { margin: 0; color: #555; font-size: 0.92rem; max-width: 640px; }
+.reg-toggle-msg { margin: 8px 0 0; color: #8c1d1d; font-size: 0.9rem; }
