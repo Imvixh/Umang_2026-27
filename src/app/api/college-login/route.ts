@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import {
+  accountByEmail,
   accountByUsername,
   collegeForAccount,
+  organiserByEmail,
   organiserByUsername,
 } from "@/lib/college-accounts";
 
@@ -31,8 +33,13 @@ export async function POST(req: Request) {
     );
   }
   const typedUsername = String(body.username || "");
-  const account = accountByUsername(typedUsername);
-  const organiser = account ? null : organiserByUsername(typedUsername);
+  // Accept EITHER the short username (GECBHOJPUR) or the full internal
+  // email (gecbhojpur@umang.local) — colleges receive both forms.
+  const account =
+    accountByUsername(typedUsername) ?? accountByEmail(typedUsername);
+  const organiser = account
+    ? null
+    : (organiserByUsername(typedUsername) ?? organiserByEmail(typedUsername));
   const password = String(body.password || "");
   if ((!account && !organiser) || !password) {
     return NextResponse.json(

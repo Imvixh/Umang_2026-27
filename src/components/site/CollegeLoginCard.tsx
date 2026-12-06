@@ -83,7 +83,7 @@ export default function CollegeLoginCard({
       <form onSubmit={onSubmit}>
         <div className="f-grid">
           <div className="f-field">
-            <label>Username *</label>
+            <label>Username or Email *</label>
             <input
               type="text"
               value={username}
