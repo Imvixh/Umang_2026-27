@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import CollegeSessionBadge from "./CollegeSessionBadge";
 
 function pad(n: number) {
   return (n < 10 ? "0" : "") + n;
@@ -141,6 +142,7 @@ export default function SiteChrome({
             <Link className="cta" href="/#games">
               Registration Open
             </Link>
+            <CollegeSessionBadge />
           </nav>
         </div>
       </header>

@@ -84,3 +84,82 @@
 .reg-closed p {
   margin: 0;
 }
+
+/* College login gate (2026-12-06): login card in the registration
+   section, the locked-college block inside the form, and the header
+   badge shown while a college account is logged in. Design 3 dark. */
+.college-login .f-grid {
+  margin-bottom: 4px;
+}
+
+.locked-college {
+  background: var(--paper-2);
+  border: 1px solid #2c3f63;
+  border-left: 4px solid var(--gold);
+  color: #fff;
+  padding: 11px 12px;
+  min-height: 46px;
+}
+.locked-college b {
+  display: block;
+  font-size: 0.98rem;
+}
+.locked-college span {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* Organiser master login (UMANGADMIN) note at the top of the form:
+   same family as .locked-college, marks the checking/testing mode. */
+.organiser-note {
+  background: var(--paper-2);
+  border: 1px solid #2c3f63;
+  border-left: 4px solid var(--gold);
+  color: #fff;
+  padding: 11px 12px;
+  margin-bottom: 16px;
+}
+.organiser-note b {
+  display: block;
+  font-size: 0.95rem;
+}
+.organiser-note span {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.college-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 10px;
+}
+.college-badge-name {
+  color: var(--gold);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.college-badge-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 194, 28, 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.college-badge-btn:hover {
+  background: rgba(255, 194, 28, 0.14);
+}

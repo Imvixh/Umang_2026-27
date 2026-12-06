@@ -1,7 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Keeps the Supabase auth session fresh on /admin routes only. */
+/**
+ * Keeps the Supabase auth session fresh. Covers /admin (admin login)
+ * and the public site + APIs that carry the college login session
+ * (registration gate), so a college session stays alive while a
+ * visitor moves between game pages.
+ */
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const key =
@@ -31,5 +36,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/games/:path*", "/api/:path*"],
 };

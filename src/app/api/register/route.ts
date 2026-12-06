@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { missingServerKeys } from "@/lib/config";
-import { collegeById } from "@/lib/colleges";
 import { getRegistrationOpen } from "@/lib/settings";
+import {
+  getCollegeSession,
+  getOrganiserSession,
+} from "@/lib/college-session";
 import { gameBySlug, CULTURE_EVENT_LIMITS } from "@/data/content";
+import { collegeById, type College } from "@/lib/colleges";
 import { sendRegistrationEmails } from "@/lib/email";
 
 export const runtime = "nodejs";
@@ -44,6 +48,24 @@ export async function POST(req: Request) {
     );
   }
 
+  // College login gate (user's design, 2026-12-06) — the real security
+  // lives here, not in the hidden form: a registration is accepted
+  // ONLY from a visitor logged in with one of the 6 college accounts,
+  // or with the organiser's master gate login (UMANGADMIN — see the
+  // college derivation below). For college accounts the college is
+  // derived from the session, never trusted from the client. The
+  // admin session is NEITHER a college session nor the master login
+  // (getCollegeSession matches only the college account emails, and
+  // admin stays ADMIN_EMAIL + TOTP).
+  const collegeSession = await getCollegeSession();
+  const organiserSession = await getOrganiserSession();
+  if (!collegeSession && !organiserSession) {
+    return bad(
+      "Please log in with your college login to register. Registration is open only through your college.",
+      401,
+    );
+  }
+
   let form: FormData;
   try {
     form = await req.formData();
@@ -53,7 +75,7 @@ export async function POST(req: Request) {
 
   let meta: {
     gameSlug: string;
-    collegeId: number;
+    collegeId?: number;
     event?: string;
     actTitle?: string;
     people: PersonInput[];
@@ -66,9 +88,30 @@ export async function POST(req: Request) {
 
   const game = gameBySlug(meta.gameSlug);
   if (!game) return bad("Unknown game.");
-  const college = collegeById(Number(meta.collegeId));
-  if (!college)
-    return bad("Please select one of the six participating colleges.");
+  // College derivation. For the 6 COLLEGE accounts the college comes
+  // from the login session ONLY: a client-sent collegeId that
+  // disagrees with the session is rejected outright; a missing one is
+  // fine — the session decides. The ONE exception is the organiser's
+  // master gate login (UMANGADMIN, user-confirmed 2026-12-06): it is
+  // tied to no college, so for this account alone the college is the
+  // one picked in the form — and it must be a real college id. The
+  // organiser uses it to test the complete flow for every college.
+  let college: College;
+  if (collegeSession) {
+    college = collegeSession.college;
+    if (meta.collegeId != null && Number(meta.collegeId) !== college.id) {
+      return bad(
+        "This registration does not match the college you logged in with. Please log out and log in with the correct college login.",
+        403,
+      );
+    }
+  } else {
+    const picked = collegeById(Number(meta.collegeId));
+    if (!picked) {
+      return bad("Please select a college in the form and try again.");
+    }
+    college = picked;
+  }
 
   const isTeamLike = game.regType === "team" || game.regType === "group";
   const people = meta.people || [];

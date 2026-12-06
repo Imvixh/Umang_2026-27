@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { COLLEGES } from "@/lib/colleges";
 import { CULTURE_EVENTS, type Game } from "@/data/content";
 import { compressImage } from "@/lib/compress-image";
+import { COLLEGES } from "@/lib/colleges";
+import CollegeLoginCard, {
+  type CollegeSessionInfo,
+  type GateSessionInfo,
+} from "./CollegeLoginCard";
 
 interface Person {
   fullName: string;
@@ -110,12 +114,35 @@ export default function RegistrationForm({ game }: { game: Game }) {
 
   const [lead, setLead] = useState<Person>(emptyPerson());
   const [members, setMembers] = useState<Person[]>([emptyPerson()]);
-  const [collegeId, setCollegeId] = useState("");
   const [event, setEvent] = useState("");
   const [actTitle, setActTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState<SuccessData | null>(null);
+  // College login gate (user's design, 2026-12-06): the form opens
+  // only for a visitor logged in with one of the 6 college accounts,
+  // and the college is then LOCKED to that account — there is no
+  // college select any more. The register API re-derives the college
+  // from the session server-side; this state is only the display half.
+  // The organiser's master login (UMANGADMIN) is the one exception:
+  // the form opens with a college PICKER (all 6 colleges, Bhojpur by
+  // default) and submissions are accepted for the picked college, so
+  // the organiser can test every college's complete flow himself.
+  const [gate, setGate] = useState<GateSessionInfo | null>(null);
+  const [pickedCollegeId, setPickedCollegeId] = useState<number>(
+    COLLEGES[0].id,
+  );
+  const [sessionLoaded, setSessionLoaded] = useState(false);
+
+  const isOrganiser = gate?.type === "organiser";
+  // The college the form currently works for: the locked college of a
+  // college session, or the picked college of the organiser session.
+  const college: CollegeSessionInfo | null =
+    gate?.type === "college"
+      ? gate.college
+      : gate?.type === "organiser"
+        ? (COLLEGES.find((c) => c.id === pickedCollegeId) ?? COLLEGES[0])
+        : null;
   // Admin Open/Close switch: when the dashboard toggle is OFF, the form
   // swaps itself for a closed notice. The register API blocks closed
   // submissions server-side too — this check is only the display half.
@@ -129,6 +156,31 @@ export default function RegistrationForm({ game }: { game: Game }) {
         if (alive && d && d.open === false) setClosed(true);
       })
       .catch(() => {});
+    fetch("/api/college-session", { cache: "no-store" })
+      .then((r) => r.json())
+      .then(
+        (d: {
+          college?: CollegeSessionInfo | null;
+          organiser?: boolean;
+          username?: string;
+        }) => {
+          if (!alive) return;
+          if (d?.organiser) {
+            setGate({
+              type: "organiser",
+              username: d.username || "UMANGADMIN",
+            });
+          } else if (d?.college) {
+            setGate({ type: "college", college: d.college });
+          } else {
+            setGate(null);
+          }
+          setSessionLoaded(true);
+        },
+      )
+      .catch(() => {
+        if (alive) setSessionLoaded(true);
+      });
     return () => {
       alive = false;
     };
@@ -151,6 +203,10 @@ export default function RegistrationForm({ game }: { game: Game }) {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (!college) {
+      setError("Please log in with your college login first.");
+      return;
+    }
     const people = hasMembers ? [lead, ...members] : [lead];
     for (const p of people) {
       if (!/^[6-9][0-9]{9}$/.test(p.phone.trim())) {
@@ -173,7 +229,11 @@ export default function RegistrationForm({ game }: { game: Game }) {
         "meta",
         JSON.stringify({
           gameSlug: game.slug,
-          collegeId: Number(collegeId),
+          // For a college login this is display only — the server
+          // derives the college from the session and rejects a
+          // mismatch. For the organiser master login (UMANGADMIN) the
+          // server records the registration for this picked college.
+          collegeId: college.id,
           event: isGroup ? event : undefined,
           actTitle: isGroup ? actTitle : undefined,
           people: people.map((p) => ({
@@ -262,6 +322,25 @@ export default function RegistrationForm({ game }: { game: Game }) {
     );
   }
 
+  if (!sessionLoaded) {
+    return (
+      <div className="reg-form" role="status">
+        <p className="sub" style={{ margin: 0 }}>
+          Loading…
+        </p>
+      </div>
+    );
+  }
+
+  if (!gate) {
+    return <CollegeLoginCard gameName={game.name} onLogin={setGate} />;
+  }
+
+  // Past the gate a working college always exists: the locked college
+  // of a college session, or the picked college of the organiser
+  // session (the derivation above falls back to Bhojpur).
+  const formCollege: CollegeSessionInfo = college ?? COLLEGES[0];
+
   const leadLabels = isGroup
     ? {
         photo: "Passport-size Photo (Lead Performer)",
@@ -285,6 +364,16 @@ export default function RegistrationForm({ game }: { game: Game }) {
       className={`reg-form${busy ? " reg-busy" : ""}`}
       onSubmit={onSubmit}
     >
+      {isOrganiser && (
+        <div className="organiser-note" role="note">
+          <b>Organiser Login — UMANGADMIN</b>
+          <span>
+            You are logged in with the organiser&apos;s master login. Pick
+            any college below to open and test its form — a submission
+            from this login is recorded for the college you pick.
+          </span>
+        </div>
+      )}
       {isTeam && (
         <>
           <h3>Register Your Team</h3>
@@ -333,21 +422,29 @@ export default function RegistrationForm({ game }: { game: Game }) {
           />
         )}
         <div className="f-field full">
-          <label>
-            {isTeam ? "College (Captain's College)" : "College"} *
-          </label>
-          <select
-            required
-            value={collegeId}
-            onChange={(e) => setCollegeId(e.target.value)}
-          >
-            <option value="">Select your college</option>
-            {COLLEGES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <label>{isTeam ? "College (Captain's College)" : "College"}</label>
+          {isOrganiser ? (
+            <select
+              value={pickedCollegeId}
+              onChange={(e) => setPickedCollegeId(Number(e.target.value))}
+              aria-label="College (organiser — pick any college to test its form)"
+            >
+              {COLLEGES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <div className="locked-college" aria-readonly="true">
+              <b>{formCollege.name}</b>
+              <span>
+                Locked to your college login — this cannot be changed. To
+                register for another college, log out and log in with that
+                college&apos;s login.
+              </span>
+            </div>
+          )}
         </div>
         {isGroup && (
           <div className="f-field full">
@@ -398,10 +495,9 @@ export default function RegistrationForm({ game }: { game: Game }) {
                     fontSize: ".86rem",
                   }}
                 >
-                  College is the same as the{" "}
-                  {isGroup ? "lead performer's" : "captain's"} selected
-                  college — members are only from that same college, so
-                  college is not asked again. All fields below are mandatory.
+                  {isOrganiser
+                    ? "Members belong to the college picked above — college is not asked again for each member. All fields below are mandatory."
+                    : "College is locked to the college you logged in with — members are only from that same college, so college is not asked again. All fields below are mandatory."}
                 </p>
                 <div className="f-grid">
                   <PersonFields

@@ -189,6 +189,15 @@ for the admin side.
   individual path (search any one member's Enrollment ID) is unchanged.
 - **Printed declaration:** the 11-point declaration
   (docs/id-card-disclaimer.md) prints below every ID card.
+- **College login gate (2026-12-06):** public registration forms no
+  longer have a college dropdown. A visitor must first log in with
+  one of the 6 per-college accounts (see docs/college-login-setup.md);
+  the form then opens locked to that college, and /api/register
+  derives the college from the session server-side (401 without a
+  college session, 403 on a college mismatch). The website itself
+  stays fully public — only the registration form is gated. Admin
+  access is unchanged and separate (ADMIN_EMAIL + TOTP); college
+  accounts have no admin access.
 
 ## Status
 - 2026-12-05: First design version of the admin panel is being built in
